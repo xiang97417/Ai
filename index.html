@@ -3,7 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>沉浸式人際劇場 - 智慧場景跳轉版</title>
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="manifest.json" />
+  <title>沉浸式人際劇場</title>
   <style>
     :root {
       --accent: #6366f1;
@@ -13,7 +16,7 @@
       --chat-bg: linear-gradient(160deg, #1e293b 0%, #0f172a 100%);
       --chat-img: none;
       --bg-blur: 0px;
-      --bg-dim: rgba(15, 23, 42, 0.35);
+      --bg-dim: rgba(15, 23, 42, 0.28);
       --bubble-alpha: 0.9;
       --border: rgba(255, 255, 255, 0.22);
     }
@@ -29,60 +32,59 @@
       display: flex;
       justify-content: center;
       align-items: center;
-      padding: 10px;
+      padding: 8px;
       overflow: hidden;
     }
 
     .chat-shell {
       width: 100%;
       max-width: 980px;
-      height: calc(100dvh - 20px);
+      height: calc(100dvh - 16px);
       border-radius: 24px;
       overflow: hidden;
       display: flex;
       flex-direction: column;
       position: relative;
       border: 1px solid var(--border);
-      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.48);
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.5);
       background: #0f172a;
     }
 
-    .chat-bg-layer {
+    .chat-bg-layer, .scene-video-layer, .scene-canvas-layer, .scene-ai-img-layer {
       position: absolute;
-      inset: -18px;
-      background: var(--chat-bg);
-      background-image: var(--chat-img), var(--chat-bg);
-      background-size: cover;
-      background-position: center;
-      filter: blur(var(--bg-blur));
+      inset: -14px;
+      width: calc(100% + 28px);
+      height: calc(100% + 28px);
       z-index: 0;
-      transition: filter 0.25s ease;
+      filter: blur(var(--bg-blur));
+      transition: filter 0.25s ease, opacity 0.35s ease;
     }
+    .chat-bg-layer { background: var(--chat-bg); background-image: var(--chat-img), var(--chat-bg); background-size: cover; background-position: center; }
+    .scene-ai-img-layer { background-size: cover; background-position: center; display: none; }
+    .scene-canvas-layer { pointer-events: none; display: none; }
+    .scene-video-layer { object-fit: cover; display: none; background: #000; }
 
-    .chat-dim-layer { position: absolute; inset: 0; background: var(--bg-dim); z-index: 1; pointer-events: none; }
+    .chat-dim-layer { position: absolute; inset: 0; background: var(--bg-dim); z-index: 1; pointer-events: none; transition: opacity 0.25s ease; }
+
+    .chat-shell.peek-mode .stage-area,
+    .chat-shell.peek-mode .scene-banner,
+    .chat-shell.peek-mode .composer-wrap,
+    .chat-shell.peek-mode .confirm-bar { opacity: 0; pointer-events: none; }
+    .chat-shell.peek-mode .chat-dim-layer { opacity: 0.12; }
 
     .chat-header {
-      position: relative;
-      z-index: 2;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 11px 14px;
-      background: rgba(15, 23, 42, 0.62);
-      backdrop-filter: blur(16px);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
-      color: #f8fafc;
+      position: relative; z-index: 3; display: flex; align-items: center; justify-content: space-between;
+      gap: 6px; padding: 10px 12px;
+      background: rgba(15, 23, 42, 0.62); backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14); color: #f8fafc;
     }
 
-    .header-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .header-left { display: flex; align-items: center; gap: 7px; min-width: 0; }
     .avatar-stack { display: flex; align-items: center; }
-
     .avatar-box {
-      width: 38px; height: 38px; border-radius: 50%; overflow: hidden;
+      width: 36px; height: 36px; border-radius: 50%; overflow: hidden;
       border: 2px solid var(--accent); background: #334155; color: #fff;
-      display: flex; align-items: center; justify-content: center;
-      font-weight: 700; font-size: 15px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; flex-shrink: 0;
     }
     .avatar-stack .avatar-box + .avatar-box { margin-left: -12px; }
     .avatar-box img { width: 100%; height: 100%; object-fit: cover; }
@@ -93,30 +95,25 @@
     .header-actions { display: flex; gap: 5px; flex-shrink: 0; align-items: center; }
 
     .ambient-pill.on { background: rgba(34, 197, 94, 0.25) !important; border-color: #4ade80 !important; color: #bbf7d0 !important; }
+    .peek-active { background: rgba(236, 72, 153, 0.45) !important; border-color: #f472b6 !important; }
 
     .scene-banner {
       position: relative; z-index: 2; padding: 6px 14px;
       background: rgba(255, 255, 255, 0.09); backdrop-filter: blur(10px);
       border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-      color: #e2e8f0; font-size: 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; cursor: pointer;
+      color: #e2e8f0; font-size: 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      cursor: pointer; transition: opacity 0.25s ease;
     }
 
     .stage-area {
       position: relative; z-index: 2; flex: 1; overflow-y: auto; padding: 14px;
-      display: flex; flex-direction: column; gap: 12px;
+      display: flex; flex-direction: column; gap: 12px; transition: opacity 0.25s ease;
     }
 
     .sys-pill {
-      align-self: center;
-      background: rgba(15, 23, 42, 0.65);
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      backdrop-filter: blur(10px);
-      color: #e2e8f0;
-      font-size: 11px;
-      padding: 5px 12px;
-      border-radius: 999px;
-      text-align: center;
-      max-width: 90%;
+      align-self: center; background: rgba(15, 23, 42, 0.72); border: 1px solid rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(10px); color: #e2e8f0; font-size: 11px; padding: 5px 12px; border-radius: 999px;
+      text-align: center; max-width: 92%;
     }
 
     .msg-row { display: flex; gap: 9px; align-items: flex-end; max-width: 85%; }
@@ -130,7 +127,7 @@
     }
     .msg-mini-avatar img { width: 100%; height: 100%; object-fit: cover; }
     .msg-body { display: flex; flex-direction: column; gap: 3px; }
-    .msg-speaker { font-size: 11px; font-weight: 700; padding: 0 6px; color: #f8fafc; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.75); }
+    .msg-speaker { font-size: 11px; font-weight: 700; padding: 0 6px; color: #f8fafc; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8); }
 
     .msg {
       padding: 10px 14px; border-radius: 18px; font-size: 14px; line-height: 1.55;
@@ -142,14 +139,26 @@
     .action-text { font-style: italic; opacity: 0.72; font-size: 0.93em; }
     .msg-actions { margin-top: 4px; display: flex; gap: 10px; font-size: 11px; opacity: 0.7; }
     .msg-actions button { background: none; border: none; color: inherit; cursor: pointer; padding: 0; }
-    .msg-actions button:hover { opacity: 1; text-decoration: underline; }
+
+    .confirm-bar {
+      position: relative; z-index: 3; margin: 0 12px 8px; padding: 10px 12px;
+      border-radius: 16px; background: rgba(15, 23, 42, 0.92);
+      border: 1px solid rgba(129, 140, 248, 0.65); backdrop-filter: blur(16px);
+      color: #f8fafc; display: none; flex-direction: column; gap: 8px;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+      animation: msgIn 0.2s ease-out;
+    }
+    .confirm-bar.show { display: flex; }
+    @keyframes msgIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    .confirm-text { font-size: 13px; line-height: 1.45; }
+    .confirm-actions { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
 
     .composer-wrap {
-      position: relative; z-index: 2; padding: 10px 14px 12px;
-      background: rgba(15, 23, 42, 0.65); backdrop-filter: blur(16px); border-top: 1px solid rgba(255, 255, 255, 0.14);
+      position: relative; z-index: 2; padding: 9px 12px 11px;
+      background: rgba(15, 23, 42, 0.65); backdrop-filter: blur(16px);
+      border-top: 1px solid rgba(255, 255, 255, 0.14); transition: opacity 0.25s ease;
     }
-
-    .composer-tools { display: flex; gap: 6px; align-items: center; margin-bottom: 8px; flex-wrap: wrap; }
+    .composer-tools { display: flex; gap: 6px; align-items: center; margin-bottom: 7px; flex-wrap: wrap; }
     .composer-tools select {
       background: rgba(255, 255, 255, 0.15); color: #f8fafc; border: 1px solid rgba(255, 255, 255, 0.24);
       border-radius: 999px; padding: 4px 10px; font-size: 12px; width: auto;
@@ -173,7 +182,6 @@
     .btn.danger { background: #fee2e2; color: #b91c1c; border-radius: 10px; }
     .btn.small { padding: 5px 10px; font-size: 11px; }
 
-    /* 抽屜設定 */
     .drawer-backdrop {
       position: fixed; inset: 0; background: rgba(2, 6, 23, 0.58); backdrop-filter: blur(4px);
       z-index: 40; opacity: 0; pointer-events: none; transition: opacity 0.24s ease;
@@ -216,6 +224,167 @@
     .cast-row {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
       padding: 6px 8px; border-radius: 10px; background: #fff; border: 1px solid #e2e8f0; margin-bottom: 6px; font-size: 12px;
+    }
+    .cast-row.editing { border-color: var(--accent); background: #eef2ff; }
+    .cast-left { display: flex; align-items: center; gap: 6px; cursor: pointer; flex: 1; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+
+    .chip-grid { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip { border: 1px solid #cbd5e1; background: #fff; padding: 5px 10px; border-radius: 999px; font-size: 11px; cursor: pointer; color: #334155; }
+    .chip.selected, .chip.active { background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 700; }
+
+    .btn-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .tip { font-size: 11px; color: #64748b; line-height: 1.45; margin: 4px 0 0; }
+    hr { border: none; border-top: 1px solid #e2e8f0; margin: 11px 0; }
+  </style>
+</head>
+<body>
+
+  <main class="chat-shell" id="chatShell">
+    <div class="chat-bg-layer"></div>
+    <div class="scene-ai-img-layer" id="sceneAiImgLayer"></div>
+    <canvas class="scene-canvas-layer" id="sceneCanvas"></canvas>
+    <video class="scene-video-layer" id="sceneVideo" autoplay loop muted playsinline></video>
+    <div class="chat-dim-layer"></div>
+
+    <header class="chat-header">
+      <div class="header-left">
+        <button class="btn glass small" id="openSettingsBtn" type="button">⚙️ 設定</button>
+        <div class="avatar-stack" id="headerAvatars"></div>
+        <div style="min-width:0;">
+          <div class="header-title" id="headerTitle">蘇語晴</div>
+          <div class="header-sub"><span class="live-dot"></span><span id="headerSub">在家中陪伴</span></div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="btn glass small ambient-pill" id="quickAmbientBtn" type="button">🔇 背景音</button>
+        <button class="btn glass small" id="peekBtn" type="button" title="暫時隱藏對話看動態畫面">👁️</button>
+        <button class="btn glass small" id="quickBgBtn" type="button">🎨</button>
+      </div>
+    </header>
+
+    <div class="scene-banner" id="sceneBanner" title="點擊管理場景畫面與確認設定">
+      <span id="sceneBannerText">📍 溫暖小家 · 居家陪伴 🎬</span>
+      <span style="opacity:0.75;">場景/畫面 ›</span>
+    </div>
+
+    <div class="stage-area" id="stageArea">
+      <div id="messagesList" style="display:flex;flex-direction:column;gap:12px;"></div>
+      <div id="streamingArea" style="display:flex;flex-direction:column;gap:12px;"></div>
+    </div>
+
+    <div class="confirm-bar" id="confirmBar">
+      <div class="confirm-text" id="confirmText"></div>
+      <div class="confirm-actions">
+        <button class="btn glass small" id="confirmNoBtn" type="button">❌ 留在原地</button>
+        <button class="btn small" id="confirmYesBtn" type="button">✅ 確認切換場景與畫面</button>
+      </div>
+    </div>
+
+    <div class="composer-wrap">
+      <div class="composer-tools">
+        <select id="speakerTargetSelect">
+          <option value="auto">✨ 全體自由互動（會互相接話）</option>
+        </select>
+        <button class="btn glass small" id="continueBtn" type="button">🎬 讓角色繼續互動</button>
+        <span id="speedBadge" style="font-size:11px;color:#cbd5e1;margin-left:auto;">⚡ 極速串流</span>
+      </div>
+      <form class="composer" id="chatForm">
+        <button class="btn glass" id="micBtn" type="button" title="語音輸入">🎙️</button>
+        <input type="text" id="userInput" placeholder="試著說「走，去咖啡廳喝咖啡」或「有客人敲門」..." autocomplete="off" />
+        <button class="btn" id="sendBtn" type="submit">送出</button>
+        <button class="btn stop-btn" id="stopBtn" type="button" style="display:none;">⏹ 停止</button>
+      </form>
+    </div>
+  </main>
+
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="settings-drawer" id="settingsDrawer">
+    <div class="drawer-header">
+      <span>⚙️ 劇場設定與遊戲內生成</span>
+      <button class="btn secondary small" id="closeDrawerBtn" type="button">✕ 收起</button>
+    </div>
+
+    <div class="drawer-tabs">
+      <button class="tab-btn active" data-tab="cast">👥 角色</button>
+      <button class="tab-btn" data-tab="scene">🎬 場景</button>
+      <button class="tab-btn" data-tab="ambient">🔊 背景音</button>
+      <button class="tab-btn" data-tab="bg">🎨 外觀</button>
+      <button class="tab-btn" data-tab="ai">⚡ AI</button>
+    </div>
+
+    <div class="drawer-body">
+      <section class="tab-pane active" id="tab-cast">
+        <div class="card">
+          <div class="section-title">目前在場角色（可手動微調）</div>
+          <div id="castList"></div>
+          <div class="btn-row" style="margin-top:8px;">
+            <button class="btn secondary small" id="addCharBtn" type="button">+ 新增角色</button>
+            <button class="btn danger small" id="delCharBtn" type="button">刪除目前編輯</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-title">
+            <span>編輯：<span id="editingName" style="color:var(--accent);"></span></span>
+            <button class="btn secondary small" id="autoGenCharBtn" type="button">✨ AI 自動生成性格</button>
+          </div>
+          <div class="field" style="display:flex;gap:8px;align-items:end;">
+            <div style="flex:1;"><label>姓名</label><input type="text" id="charName" /></div>
+            <div><label>代表色</label><input type="color" id="charColor" /></div>
+          </div>
+          <div class="field"><label>關係設定</label><input type="text" id="charRelation" /></div>
+          <div class="field"><label>人物背景</label><textarea id="charBackground"></textarea></div>
+          <div class="field">
+            <label>頭像（網址或上傳）</label>
+            <input type="text" id="avatarUrl" placeholder="https://..." />
+            <input type="file" id="avatarFile" accept="image/*" style="margin-top:5px;font-size:11px;" />
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-title">🎙️ 專屬真人感音色（每位角色獨立）</div>
+          <div class="field">
+            <label>聲線引擎</label>
+            <select id="voiceEngineSelect">
+              <option value="local">⚡ 本機即時人聲（零延遲、無限免費）</option>
+              <option value="gemini">✨ AI 擬真音色（Gemini 3.8 語音）</option>
+            </select>
+          </div>
+          <div class="field"><label>選擇人物音色特質</label><select id="voicePersonaSelect"></select></div>
+          <div class="field"><label>說話情緒提示（AI 音色專用）</label><input type="text" id="voiceStyleInput" placeholder="例如：自然親切、輕聲氣音、慵懶" /></div>
+          <div class="field"><label>語速微調 <span class="val" id="rateVal">1.00</span></label><input type="range" id="rateRange" min="0.7" max="1.4" step="0.05" /></div>
+          <div class="btn-row">
+            <button class="btn secondary small" id="testVoiceBtn" type="button">🔊 試聽</button>
+            <label style="font-size:12px;display:flex;align-items:center;gap:4px;"><input type="checkbox" id="autoSpeak" /> 回覆自動唸出</label>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-title">個性、語氣與記憶（可自行修改）</div>
+          <div class="field"><label>核心性格</label><textarea id="charPersonality"></textarea></div>
+          <div class="field"><label>口頭禪</label><input type="text" id="charCatchphrase" /></div>
+          <div class="field"><label>對你的稱呼</label><input type="text" id="userCallsign" /></div>
+          <div class="field"><label>回覆長度 <span class="val" id="replyLenVal">中等</span></label><input type="range" id="replyLength" min="1" max="3" step="1" /></div>
+          <div class="field"><label>親密度 <span class="val" id="intimacyVal">普通</span></label><input type="range" id="intimacy" min="1" max="5" step="1" /></div>
+          <div class="field"><label>活潑度 <span class="val" id="livelyVal">一般</span></label><input type="range" id="livelyLevel" min="1" max="5" step="1" /></div>
+          <div class="field"><label>長期備忘</label><textarea id="longMemory"></textarea></div>
+        </div>
+      </section>
+
+      <section class="tab-pane" id="tab-scene">
+        <div class="card">
+          <div class="section-title">🔄 場景跳轉規則</div>
+          <label style="font-size:12px;font-weight:700;display:flex;align-items:center;gap:6px;cursor:pointer;margin-bottom:6px;">
+            <input type="checkbox" id="autoTransitionToggle" /> 允許劇情偵測場景切換與新角色登場
+          </label>
+          <label style="font-size:12px;font-weight:700;display:flex;align-items:center;gap:6px;cursor:pointer;">
+            <input type="checkbox" id="confirmTransitionToggle" /> 跳轉場景或人員進場前「先詢問確認」
+          </label>
+        </div>
+
+        <div class="card">
+          <div class="sen-bottom: 6px; font-size: 12px;
     }
     .cast-row.editing { border-color: var(--accent); background: #eef2ff; }
     .cast-left { display: flex; align-items: center; gap: 6px; cursor: pointer; flex: 1; }
