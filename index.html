@@ -95,7 +95,7 @@
     .header-actions { display: flex; gap: 5px; flex-shrink: 0; align-items: center; }
 
     .ambient-pill.on { background: rgba(34, 197, 94, 0.25) !important; border-color: #4ade80 !important; color: #bbf7d0 !important; }
-    .peek-active { background: rgba(236, 72, 153, 0.45) !important; border-color: #f472b6 !important; }
+    .peek-active { background: rgba(236, 72, 153, 0.55) !important; border-color: #f472b6 !important; }
 
     .scene-banner {
       position: relative; z-index: 2; padding: 6px 14px;
@@ -106,7 +106,7 @@
     }
 
     .stage-area {
-      position: relative; z-index: 2; flex: 1; overflow-y: auto; padding: 14px;
+      position: relative; z-index: 2; flex: 1; min-height: 0; overflow-y: auto; padding: 14px;
       display: flex; flex-direction: column; gap: 12px; transition: opacity 0.25s ease;
     }
 
@@ -160,7 +160,7 @@
     }
     .composer-tools { display: flex; gap: 6px; align-items: center; margin-bottom: 7px; flex-wrap: wrap; }
     .composer-tools select {
-      background: rgba(255, 255, 255, 0.15); color: #f8fafc; border: 1px solid rgba(255, 255, 255, 0.24);
+      background: rgba(15, 23, 42, 0.6); color: #f8fafc; border: 1px solid rgba(255, 255, 255, 0.24);
       border-radius: 999px; padding: 4px 10px; font-size: 12px; width: auto;
     }
     .composer-tools select option { color: #0f172a; background: #fff; }
@@ -199,6 +199,181 @@
     .drawer-tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; padding: 8px 12px; border-bottom: 1px solid #e2e8f0; }
 
     .tab-btn { border: 1px solid #e2e8f0; background: #f8fafc; color: #475569; padding: 7px 2px; border-radius: 10px; font-size: 11px; font-weight: 700; cursor: pointer; }
+    .tab-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+    .drawer-body { flex: 1; min-height: 0; overflow-y: auto; padding: 13px 15px 26px; }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    .card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 14px; padding: 11px; margin-bottom: 12px; }
+    .section-title { font-size: 12px; font-weight: 700; color: #1e293b; margin: 0 0 8px; display: flex; justify-content: space-between; align-items: center; }
+    .field { margin-bottom: 10px; }
+    .field label { display: block; font-size: 12px; font-weight: 600; color: #475569; margin-bottom: 4px; }
+    .val { float: right; color: var(--accent); font-weight: 700; }
+
+    .drawer-body input[type="text"],
+    .drawer-body input[type="password"],
+    .drawer-body select,
+    .drawer-body textarea {
+      width: 100%; padding: 7px 10px; border-radius: 10px; border: 1px solid #cbd5e1; background: #fff; font-size: 13px; color: #0f172a; font-family: inherit;
+    }
+    .drawer-body textarea { resize: vertical; min-height: 54px; }
+    .drawer-body input[type="range"] { width: 100%; accent-color: var(--accent); }
+    .drawer-body input[type="color"] { width: 42px; height: 32px; border: 1px solid #cbd5e1; border-radius: 8px; cursor: pointer; }
+
+    .cast-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 6px 8px; border-radius: 10px; background: #fff; border: 1px solid #e2e8f0; margin-bottom: 6px; font-size: 12px;
+    }
+    .cast-row.editing { border-color: var(--accent); background: #eef2ff; }
+    .cast-left { display: flex; align-items: center; gap: 6px; cursor: pointer; flex: 1; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+
+    .chip-grid { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip { border: 1px solid #cbd5e1; background: #fff; padding: 5px 10px; border-radius: 999px; font-size: 11px; cursor: pointer; color: #334155; }
+    .chip.selected, .chip.active { background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 700; }
+
+    .btn-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .tip { font-size: 11px; color: #64748b; line-height: 1.45; margin: 4px 0 0; }
+    hr { border: none; border-top: 1px solid #e2e8f0; margin: 11px 0; }
+  </style>
+</head>
+<body>
+
+  <main class="chat-shell" id="chatShell">
+    <div class="chat-bg-layer"></div>
+    <div class="scene-ai-img-layer" id="sceneAiImgLayer"></div>
+    <canvas class="scene-canvas-layer" id="sceneCanvas"></canvas>
+    <video class="scene-video-layer" id="sceneVideo" autoplay loop muted playsinline></video>
+    <div class="chat-dim-layer"></div>
+
+    <header class="chat-header">
+      <div class="header-left">
+        <button class="btn glass small" id="openSettingsBtn" type="button">⚙️ 設定</button>
+        <div class="avatar-stack" id="headerAvatars"></div>
+        <div style="min-width:0;">
+          <div class="header-title" id="headerTitle">蘇語晴</div>
+          <div class="header-sub"><span class="live-dot"></span><span id="headerSub">在家中陪伴</span></div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="btn glass small ambient-pill" id="quickAmbientBtn" type="button">🔇 背景音</button>
+        <button class="btn glass small" id="peekBtn" type="button" title="暫時隱藏對話看動態畫面">👁️</button>
+        <button class="btn glass small" id="quickBgBtn" type="button">🎨</button>
+      </div>
+    </header>
+
+    <div class="scene-banner" id="sceneBanner" title="點擊管理場景畫面與確認設定">
+      <span id="sceneBannerText">📍 溫暖小家 · 居家陪伴 🎬</span>
+      <span style="opacity:0.75;">場景/畫面 ›</span>
+    </div>
+
+    <div class="stage-area" id="stageArea">
+      <div id="messagesList" style="display:flex;flex-direction:column;gap:12px;"></div>
+      <div id="streamingArea" style="display:flex;flex-direction:column;gap:12px;"></div>
+    </div>
+
+    <div class="confirm-bar" id="confirmBar">
+      <div class="confirm-text" id="confirmText"></div>
+      <div class="confirm-actions">
+        <button class="btn glass small" id="confirmNoBtn" type="button">❌ 留在原地</button>
+        <button class="btn small" id="confirmYesBtn" type="button">✅ 確認切換場景與畫面</button>
+      </div>
+    </div>
+
+    <div class="composer-wrap">
+      <div class="composer-tools">
+        <select id="speakerTargetSelect">
+          <option value="auto">✨ 全體自由互動（會互相接話）</option>
+        </select>
+        <button class="btn glass small" id="continueBtn" type="button">🎬 讓角色繼續互動</button>
+        <span id="speedBadge" style="font-size:11px;color:#cbd5e1;margin-left:auto;">⚡ 極速串流</span>
+      </div>
+      <form class="composer" id="chatForm">
+        <button class="btn glass" id="micBtn" type="button" title="語音輸入">🎙️</button>
+        <input type="text" id="userInput" placeholder="試著說「走，去咖啡廳喝咖啡」或「有客人敲門」..." autocomplete="off" />
+        <button class="btn" id="sendBtn" type="submit">送出</button>
+        <button class="btn stop-btn" id="stopBtn" type="button" style="display:none;">⏹ 停止</button>
+      </form>
+    </div>
+  </main>
+
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="settings-drawer" id="settingsDrawer">
+    <div class="drawer-header">
+      <span>⚙️ 劇場設定與遊戲內生成</span>
+      <button class="btn secondary small" id="closeDrawerBtn" type="button">✕ 收起</button>
+    </div>
+
+    <div class="drawer-tabs">
+      <button class="tab-btn active" data-tab="cast">👥 角色</button>
+      <button class="tab-btn" data-tab="scene">🎬 場景</button>
+      <button class="tab-btn" data-tab="ambient">🔊 背景音</button>
+      <button class="tab-btn" data-tab="bg">🎨 外觀</button>
+      <button class="tab-btn" data-tab="ai">⚡ AI</button>
+    </div>
+
+    <div class="drawer-body">
+      <section class="tab-pane active" id="tab-cast">
+        <div class="card">
+          <div class="section-title">目前在場角色（可手動微調）</div>
+          <div id="castList"></div>
+          <div class="btn-row" style="margin-top:8px;">
+            <button class="btn secondary small" id="addCharBtn" type="button">+ 新增角色</button>
+            <button class="btn danger small" id="delCharBtn" type="button">刪除目前編輯</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-title">
+            <span>編輯：<span id="editingName" style="color:var(--accent);"></span></span>
+            <button class="btn secondary small" id="autoGenCharBtn" type="button">✨ AI 自動生成性格</button>
+          </div>
+          <div class="field" style="display:flex;gap:8px;align-items:end;">
+            <div style="flex:1;"><label>姓名</label><input type="text" id="charName" /></div>
+            <div><label>代表色</label><input type="color" id="charColor" /></div>
+          </div>
+          <div class="field"><label>關係設定</label><input type="text" id="charRelation" /></div>
+          <div class="field"><label>人物背景</label><textarea id="charBackground"></textarea></div>
+          <div class="field">
+            <label>頭像（網址或上傳）</label>
+            <input type="text" id="avatarUrl" placeholder="https://..." />
+            <input type="file" id="avatarFile" accept="image/*" style="margin-top:5px;font-size:11px;" />
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-title">🎙️ 專屬真人感音色（每位角色獨立）</div>
+          <div class="field">
+            <label>聲線引擎</label>
+            <select id="voiceEngineSelect">
+              <option value="local">⚡ 本機即時人聲（零延遲、無限免費）</option>
+              <option value="gemini">✨ AI 擬真音色（Gemini 3.8 語音）</option>
+            </select>
+          </div>
+          <div class="field"><label>選擇人物音色特質</label><select id="voicePersonaSelect"></select></div>
+          <div class="field"><label>說話情緒提示（AI 音色專用）</label><input type="text" id="voiceStyleInput" placeholder="例如：自然親切、輕聲氣音、慵懶" /></div>
+          <div class="field"><label>語速微調 <span class="val" id="rateVal">1.00</span></label><input type="range" id="rateRange" min="0.7" max="1.4" step="0.05" /></div>
+          <div class="btn-row">
+            <button class="btn secondary small" id="testVoiceBtn" type="button">🔊 試聽</button>
+            <label style="font-size:12px;display:flex;align-items:center;gap:4px;"><input type="checkbox" id="autoSpeak" /> 回覆自動唸出</label>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-title">個性、語氣與記憶（可自行修改）</div>
+          <div class="field"><label>核心性格</label><textarea id="charPersonality"></textarea></div>
+          <div class="field"><label>口頭禪</label><input type="text" id="charCatchphrase" /></div>
+          <div class="field"><label>對你的稱呼</label><input type="text" id="userCallsign" /></div>
+          <div class="field"><label>回覆長度 <span class="val" id="replyLenVal">中等</span></label><input type="range" id="replyLength" min="1" max="3" step="1" /></div>
+          <div class="field"><label>親密度 <span class="val" id="intimacyVal">普通</span></label><input type="range" id="intimacy" min="1" max="5" step="1" /></div>
+          <div class="field"><label>活潑度 <span class="val" id="livelyVal">一般</span></label><input type="range" id="livelyLevel" min="1" max="5" step="1" /></div>
+          <div class="field"><label>長期備忘</label><textarea id="longMemory"></textarea></div>
+        </div>
+      </section>
+
+      <section class="tab-pane" id="tab-scene">
+        <div class=g: 7px 2px; border-radius: 10px; font-size: 11px; font-weight: 700; cursor: pointer; }
     .tab-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
 
     .drawer-body { flex: 1; overflow-y: auto; padding: 13px 15px 26px; }
