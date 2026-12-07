@@ -1,0 +1,1512 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>沉浸式人際劇場 - 智慧場景跳轉版</title>
+  <style>
+    :root {
+      --accent: #6366f1;
+      --accent-2: #ec4899;
+      --accent-soft: rgba(99, 102, 241, 0.14);
+      --outer-bg: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #312e81 100%);
+      --chat-bg: linear-gradient(160deg, #1e293b 0%, #0f172a 100%);
+      --chat-img: none;
+      --bg-blur: 0px;
+      --bg-dim: rgba(15, 23, 42, 0.35);
+      --bubble-alpha: 0.9;
+      --border: rgba(255, 255, 255, 0.22);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
+      background: var(--outer-bg);
+      color: #0f172a;
+      min-height: 100dvh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 10px;
+      overflow: hidden;
+    }
+
+    .chat-shell {
+      width: 100%;
+      max-width: 980px;
+      height: calc(100dvh - 20px);
+      border-radius: 24px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      border: 1px solid var(--border);
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.48);
+      background: #0f172a;
+    }
+
+    .chat-bg-layer {
+      position: absolute;
+      inset: -18px;
+      background: var(--chat-bg);
+      background-image: var(--chat-img), var(--chat-bg);
+      background-size: cover;
+      background-position: center;
+      filter: blur(var(--bg-blur));
+      z-index: 0;
+      transition: filter 0.25s ease;
+    }
+
+    .chat-dim-layer { position: absolute; inset: 0; background: var(--bg-dim); z-index: 1; pointer-events: none; }
+
+    .chat-header {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 11px 14px;
+      background: rgba(15, 23, 42, 0.62);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+      color: #f8fafc;
+    }
+
+    .header-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .avatar-stack { display: flex; align-items: center; }
+
+    .avatar-box {
+      width: 38px; height: 38px; border-radius: 50%; overflow: hidden;
+      border: 2px solid var(--accent); background: #334155; color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 15px; flex-shrink: 0;
+    }
+    .avatar-stack .avatar-box + .avatar-box { margin-left: -12px; }
+    .avatar-box img { width: 100%; height: 100%; object-fit: cover; }
+
+    .header-title { font-weight: 700; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .header-sub { font-size: 11px; color: #cbd5e1; display: flex; align-items: center; gap: 5px; }
+    .live-dot { width: 7px; height: 7px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 8px #22c55e; }
+    .header-actions { display: flex; gap: 5px; flex-shrink: 0; align-items: center; }
+
+    .ambient-pill.on { background: rgba(34, 197, 94, 0.25) !important; border-color: #4ade80 !important; color: #bbf7d0 !important; }
+
+    .scene-banner {
+      position: relative; z-index: 2; padding: 6px 14px;
+      background: rgba(255, 255, 255, 0.09); backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      color: #e2e8f0; font-size: 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; cursor: pointer;
+    }
+
+    .stage-area {
+      position: relative; z-index: 2; flex: 1; overflow-y: auto; padding: 14px;
+      display: flex; flex-direction: column; gap: 12px;
+    }
+
+    .sys-pill {
+      align-self: center;
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(10px);
+      color: #e2e8f0;
+      font-size: 11px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      text-align: center;
+      max-width: 90%;
+    }
+
+    .msg-row { display: flex; gap: 9px; align-items: flex-end; max-width: 85%; }
+    .msg-row.user { align-self: flex-end; flex-direction: row-reverse; }
+    .msg-row.ai { align-self: flex-start; }
+
+    .msg-mini-avatar {
+      width: 34px; height: 34px; border-radius: 50%; overflow: hidden;
+      background: #334155; color: #fff; border: 2px solid #fff;
+      display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; flex-shrink: 0;
+    }
+    .msg-mini-avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .msg-body { display: flex; flex-direction: column; gap: 3px; }
+    .msg-speaker { font-size: 11px; font-weight: 700; padding: 0 6px; color: #f8fafc; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.75); }
+
+    .msg {
+      padding: 10px 14px; border-radius: 18px; font-size: 14px; line-height: 1.55;
+      white-space: pre-wrap; word-break: break-word; backdrop-filter: blur(12px); box-shadow: 0 6px 20px rgba(0, 0, 0, 0.16);
+    }
+    .msg.ai { background: rgba(255, 255, 255, var(--bubble-alpha)); color: #0f172a; border: 1px solid rgba(255, 255, 255, 0.5); border-bottom-left-radius: 5px; }
+    .msg.user { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #ffffff; border-bottom-right-radius: 5px; opacity: calc(0.55 + var(--bubble-alpha) * 0.45); }
+
+    .action-text { font-style: italic; opacity: 0.72; font-size: 0.93em; }
+    .msg-actions { margin-top: 4px; display: flex; gap: 10px; font-size: 11px; opacity: 0.7; }
+    .msg-actions button { background: none; border: none; color: inherit; cursor: pointer; padding: 0; }
+    .msg-actions button:hover { opacity: 1; text-decoration: underline; }
+
+    .composer-wrap {
+      position: relative; z-index: 2; padding: 10px 14px 12px;
+      background: rgba(15, 23, 42, 0.65); backdrop-filter: blur(16px); border-top: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .composer-tools { display: flex; gap: 6px; align-items: center; margin-bottom: 8px; flex-wrap: wrap; }
+    .composer-tools select {
+      background: rgba(255, 255, 255, 0.15); color: #f8fafc; border: 1px solid rgba(255, 255, 255, 0.24);
+      border-radius: 999px; padding: 4px 10px; font-size: 12px; width: auto;
+    }
+    .composer-tools select option { color: #0f172a; background: #fff; }
+
+    .composer { display: flex; gap: 8px; align-items: center; }
+    .composer input {
+      flex: 1; padding: 10px 15px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.24);
+      background: rgba(255, 255, 255, 0.94); font-size: 14px; color: #0f172a; outline: none;
+    }
+
+    .btn {
+      border: none; border-radius: 999px; padding: 8px 14px; font-size: 12px; font-weight: 600; cursor: pointer;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #fff;
+    }
+    .btn:active { transform: scale(0.96); }
+    .btn.glass { background: rgba(255, 255, 255, 0.15); border: 1px solid rgba(255, 255, 255, 0.22); color: #f8fafc; }
+    .btn.stop-btn { background: #ef4444; color: #fff; }
+    .btn.secondary { background: var(--accent-soft); color: #3730a3; border-radius: 10px; }
+    .btn.danger { background: #fee2e2; color: #b91c1c; border-radius: 10px; }
+    .btn.small { padding: 5px 10px; font-size: 11px; }
+
+    /* 抽屜設定 */
+    .drawer-backdrop {
+      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.58); backdrop-filter: blur(4px);
+      z-index: 40; opacity: 0; pointer-events: none; transition: opacity 0.24s ease;
+    }
+    .drawer-backdrop.open { opacity: 1; pointer-events: auto; }
+
+    .settings-drawer {
+      position: fixed; top: 0; left: 0; width: min(430px, 94vw); height: 100dvh;
+      background: rgba(255, 255, 255, 0.97); z-index: 50; display: flex; flex-direction: column;
+      box-shadow: 12px 0 40px rgba(0, 0, 0, 0.35); transform: translateX(-105%); transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .settings-drawer.open { transform: translateX(0); }
+
+    .drawer-header { display: flex; align-items: center; justify-content: space-between; padding: 13px 16px; border-bottom: 1px solid #e2e8f0; font-weight: 700; font-size: 15px; }
+    .drawer-tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; padding: 8px 12px; border-bottom: 1px solid #e2e8f0; }
+
+    .tab-btn { border: 1px solid #e2e8f0; background: #f8fafc; color: #475569; padding: 7px 2px; border-radius: 10px; font-size: 11px; font-weight: 700; cursor: pointer; }
+    .tab-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+    .drawer-body { flex: 1; overflow-y: auto; padding: 13px 15px 26px; }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    .card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 14px; padding: 11px; margin-bottom: 12px; }
+    .section-title { font-size: 12px; font-weight: 700; color: #1e293b; margin: 0 0 8px; display: flex; justify-content: space-between; align-items: center; }
+    .field { margin-bottom: 10px; }
+    .field label { display: block; font-size: 12px; font-weight: 600; color: #475569; margin-bottom: 4px; }
+    .val { float: right; color: var(--accent); font-weight: 700; }
+
+    .drawer-body input[type="text"],
+    .drawer-body input[type="password"],
+    .drawer-body select,
+    .drawer-body textarea {
+      width: 100%; padding: 7px 10px; border-radius: 10px; border: 1px solid #cbd5e1; background: #fff; font-size: 13px; font-family: inherit;
+    }
+    .drawer-body textarea { resize: vertical; min-height: 54px; }
+    .drawer-body input[type="range"] { width: 100%; accent-color: var(--accent); }
+    .drawer-body input[type="color"] { width: 42px; height: 32px; border: 1px solid #cbd5e1; border-radius: 8px; cursor: pointer; }
+
+    .cast-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 6px 8px; border-radius: 10px; background: #fff; border: 1px solid #e2e8f0; margin-bottom: 6px; font-size: 12px;
+    }
+    .cast-row.editing { border-color: var(--accent); background: #eef2ff; }
+    .cast-left { display: flex; align-items: center; gap: 6px; cursor: pointer; flex: 1; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+
+    .chip-grid { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip { border: 1px solid #cbd5e1; background: #fff; padding: 5px 10px; border-radius: 999px; font-size: 11px; cursor: pointer; color: #334155; }
+    .chip.selected, .chip.active { background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 700; }
+
+    .btn-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .tip { font-size: 11px; color: #64748b; line-height: 1.45; margin: 4px 0 0; }
+    hr { border: none; border-top: 1px solid #e2e8f0; margin: 11px 0; }
+  </style>
+</head>
+<body>
+
+  <main class="chat-shell">
+    <div class="chat-bg-layer"></div>
+    <div class="chat-dim-layer"></div>
+
+    <header class="chat-header">
+      <div class="header-left">
+        <button class="btn glass small" id="openSettingsBtn" type="button">⚙️ 設定</button>
+        <div class="avatar-stack" id="headerAvatars"></div>
+        <div style="min-width:0;">
+          <div class="header-title" id="headerTitle">蘇語晴</div>
+          <div class="header-sub"><span class="live-dot"></span><span id="headerSub">在家中陪伴</span></div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="btn glass small ambient-pill" id="quickAmbientBtn" type="button">🔇 背景音: 關</button>
+        <button class="btn glass small" id="quickBgBtn" type="button">🎨</button>
+      </div>
+    </header>
+
+    <div class="scene-banner" id="sceneBanner" title="點擊切換場景或設定自動登場人物">
+      <span id="sceneBannerText">📍 溫暖小家 · 居家陪伴</span>
+      <span style="opacity:0.75;">切換 ›</span>
+    </div>
+
+    <div class="stage-area" id="stageArea">
+      <div id="messagesList" style="display:flex;flex-direction:column;gap:12px;"></div>
+      <div id="streamingArea" style="display:flex;flex-direction:column;gap:12px;"></div>
+    </div>
+
+    <div class="composer-wrap">
+      <div class="composer-tools">
+        <select id="speakerTargetSelect">
+          <option value="auto">✨ 全體自由互動（會互相接話）</option>
+        </select>
+        <button class="btn glass small" id="continueBtn" type="button">🎬 讓角色繼續互動</button>
+        <span id="speedBadge" style="font-size:11px;color:#cbd5e1;margin-left:auto;">⚡ 極速串流</span>
+      </div>
+      <form class="composer" id="chatForm">
+        <button class="btn glass" id="micBtn" type="button" title="語音輸入">🎙️</button>
+        <input type="text" id="userInput" placeholder="試著說「走，去咖啡廳」或「有人敲門了」..." autocomplete="off" />
+        <button class="btn" id="sendBtn" type="submit">送出</button>
+        <button class="btn stop-btn" id="stopBtn" type="button" style="display:none;">⏹ 停止</button>
+      </form>
+    </div>
+  </main>
+
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="settings-drawer" id="settingsDrawer">
+    <div class="drawer-header">
+      <span>⚙️ 劇場設定與自動規則</span>
+      <button class="btn secondary small" id="closeDrawerBtn" type="button">✕ 收起</button>
+    </div>
+
+    <div class="drawer-tabs">
+      <button class="tab-btn active" data-tab="cast">👥 角色</button>
+      <button class="tab-btn" data-tab="scene">🎬 場景</button>
+      <button class="tab-btn" data-tab="ambient">🔊 背景音</button>
+      <button class="tab-btn" data-tab="bg">🎨 外觀</button>
+      <button class="tab-btn" data-tab="ai">⚡ AI</button>
+    </div>
+
+    <div class="drawer-body">
+      <!-- 1. 角色 -->
+      <section class="tab-pane active" id="tab-cast">
+        <div class="card">
+          <div class="section-title">目前在場角色（手動也可隨時增減）</div>
+          <div id="castList"></div>
+          <div class="btn-row" style="margin-top:8px;">
+            <button class="btn secondary small" id="addCharBtn" type="button">+ 新增角色</button>
+            <button class="btn danger small" id="delCharBtn" type="button">刪除目前編輯</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-title">
+            <span>編輯：<span id="editingName" style="color:var(--accent);"></span></span>
+            <button class="btn secondary small" id="autoGenCharBtn" type="button">✨ AI 自動生成性格</button>
+          </div>
+          <div class="field" style="display:flex;gap:8px;align-items:end;">
+            <div style="flex:1;"><label>姓名</label><input type="text" id="charName" /></div>
+            <div><label>代表色</label><input type="color" id="charColor" /></div>
+          </div>
+          <div class="field"><label>關係設定</label><input type="text" id="charRelation" /></div>
+          <div class="field"><label>人物背景</label><textarea id="charBackground"></textarea></div>
+          <div class="field">
+            <label>頭像（網址或上傳）</label>
+            <input type="text" id="avatarUrl" placeholder="https://..." />
+            <input type="file" id="avatarFile" accept="image/*" style="margin-top:5px;font-size:11px;" />
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-title">🎙️ 專屬真人感音色（每位角色獨立）</div>
+          <div class="field">
+            <label>聲線引擎</label>
+            <select id="voiceEngineSelect">
+              <option value="local">⚡ 本機即時人聲（零延遲、無限免費）</option>
+              <option value="gemini">✨ AI 擬真音色（Gemini 3.8 語音）</option>
+            </select>
+          </div>
+          <div class="field"><label>選擇人物音色特質</label><select id="voicePersonaSelect"></select></div>
+          <div class="field"><label>說話情緒提示（AI 音色專用）</label><input type="text" id="voiceStyleInput" placeholder="例如：自然親切、輕聲氣音、慵懶" /></div>
+          <div class="field"><label>語速微調 <span class="val" id="rateVal">1.00</span></label><input type="range" id="rateRange" min="0.7" max="1.4" step="0.05" /></div>
+          <div class="btn-row">
+            <button class="btn secondary small" id="testVoiceBtn" type="button">🔊 試聽</button>
+            <label style="font-size:12px;display:flex;align-items:center;gap:4px;"><input type="checkbox" id="autoSpeak" /> 回覆自動唸出</label>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-title">個性、語氣與記憶（可自行修改）</div>
+          <div class="field"><label>核心性格</label><textarea id="charPersonality"></textarea></div>
+          <div class="field"><label>口頭禪</label><input type="text" id="charCatchphrase" /></div>
+          <div class="field"><label>對你的稱呼</label><input type="text" id="userCallsign" /></div>
+          <div class="field"><label>回覆長度 <span class="val" id="replyLenVal">中等</span></label><input type="range" id="replyLength" min="1" max="3" step="1" /></div>
+          <div class="field"><label>親密度 <span class="val" id="intimacyVal">普通</span></label><input type="range" id="intimacy" min="1" max="5" step="1" /></div>
+          <div class="field"><label>活潑度 <span class="val" id="livelyVal">一般</span></label><input type="range" id="livelyLevel" min="1" max="5" step="1" /></div>
+          <div class="field"><label>長期備忘</label><textarea id="longMemory"></textarea></div>
+        </div>
+      </section>
+
+      <!-- 2. 場景與自動跳轉規則 -->
+      <section class="tab-pane" id="tab-scene">
+        <div class="card">
+          <div class="section-title">🔄 智慧場景與人物連動</div>
+          <label style="font-size:12px;font-weight:700;display:flex;align-items:center;gap:6px;cursor:pointer;">
+            <input type="checkbox" id="autoTransitionToggle" /> 允許劇情自動切換場景、登場角色與生成新 NPC
+          </label>
+          <p class="tip">開啟後，說「回家」會自動只留家裡的人；去「咖啡廳」會自動帶出店員與朋友；有客人來訪會自動加入並生成性格！</p>
+        </div>
+
+        <div class="card">
+          <div class="section-title">所在場景（點擊立即手動切換）</div>
+          <div class="chip-grid" id="sceneList"></div>
+          <div class="btn-row" style="margin-top:8px;">
+            <button class="btn secondary small" id="addSceneBtn" type="button">+ 新增場景</button>
+            <button class="btn danger small" id="delSceneBtn" type="button">刪除</button>
+          </div>
+          <hr>
+          <div class="field"><label>場景環境描述</label><textarea id="currentScene"></textarea></div>
+          <div class="field">
+            <label>此場景預設登場角色（跳到此場景時自動留下誰）</label>
+            <div class="chip-grid" id="sceneResidentsBox"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-title">一起做的事</div>
+          <div class="chip-grid" id="activityList"></div>
+          <div class="btn-row" style="margin-top:8px;">
+            <button class="btn secondary small" id="addActivityBtn" type="button">+ 新增活動</button>
+            <button class="btn danger small" id="delActivityBtn" type="button">刪除</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. 持續環境背景音 -->
+      <section class="tab-pane" id="tab-ambient">
+        <div class="card">
+          <div class="section-title">🔊 持續環境背景音（不中斷循環）</div>
+          <label style="font-size:13px;font-weight:700;display:flex;align-items:center;gap:6px;cursor:pointer;margin-bottom:10px;">
+            <input type="checkbox" id="ambientToggle" /> 開啟背景音（直到手動關閉才停）
+          </label>
+          <div class="field"><label>背景音量 <span class="val" id="ambientVolVal">55%</span></label><input type="range" id="ambientVolRange" min="5" max="100" step="5" /></div>
+          <div class="section-title" style="margin-top:10px;">選擇環境音效</div>
+          <div class="chip-grid" id="ambientPresetChips">
+            <button class="chip" data-amb="cafe">☕ 咖啡廳人聲杯盤</button>
+            <button class="chip" data-amb="rain">🌧️ 窗外細雨夜</button>
+            <button class="chip" data-amb="fire">🔥 暖爐柴火聲</button>
+            <button class="chip" data-amb="night">🌙 深夜微風蟲鳴</button>
+            <button class="chip" data-amb="intimate">💓 貼近心跳與呼吸</button>
+            <button class="chip" data-amb="ocean">🌊 夜晚海浪聲</button>
+            <button class="chip" data-amb="custom">🎵 自訂音檔／網址</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-title">📁 自訂背景音檔（無限循環播放）</div>
+          <div class="field">
+            <label>上傳本地音檔（MP3 / WAV / M4A，自動儲存）</label>
+            <div class="btn-row">
+              <input type="file" id="customAudioFile" accept="audio/*" style="font-size:11px;" />
+              <button class="btn danger small" id="clearCustomAudioBtn" type="button">清除</button>
+            </div>
+            <p class="tip" id="customAudioStatus">尚未上傳自訂音檔</p>
+          </div>
+          <div class="field"><label>或貼上音訊直連網址</label><input type="text" id="customAudioUrl" placeholder="https://..." /></div>
+        </div>
+      </section>
+
+      <!-- 4. 聊天室背景與外觀 -->
+      <section class="tab-pane" id="tab-bg">
+        <div class="card">
+          <div class="section-title">✨ 介面主題色系</div>
+          <div class="chip-grid" id="themeChips">
+            <button class="chip" data-theme="aurora">極光紫藍</button>
+            <button class="chip" data-theme="sakura">櫻花浪漫</button>
+            <button class="chip" data-theme="sunset">日落暖橘</button>
+            <button class="chip" data-theme="forest">森系清新</button>
+            <button class="chip" data-theme="neon">賽博霓虹</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-title">🖼️ 聊天室背景圖</div>
+          <div class="field"><label>圖片網址</label><input type="text" id="chatBgUrl" placeholder="https://..." /></div>
+          <div class="field">
+            <label>上傳圖片（自動壓縮）</label>
+            <div class="btn-row">
+              <input type="file" id="chatBgFile" accept="image/*" style="font-size:11px;" />
+              <button class="btn danger small" id="clearBgBtn" type="button">清除圖片</button>
+            </div>
+          </div>
+          <div class="chip-grid" id="bgPresetChips">
+            <button class="chip" data-bg="linear-gradient(160deg,#1e293b,#0f172a)">深邃夜空</button>
+            <button class="chip" data-bg="linear-gradient(135deg,#2e1065,#701a75)">迷幻紫霞</button>
+            <button class="chip" data-bg="linear-gradient(135deg,#ffedd5,#fbcfe8)">蜜桃暖陽</button>
+            <button class="chip" data-bg="linear-gradient(135deg,#dcfce7,#bae6fd)">微風森海</button>
+            <button class="chip" data-bg="linear-gradient(160deg,#f8fafc,#e2e8f0)">極簡白晝</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-title">🎚️ 畫面微調</div>
+          <div class="field"><label>背景模糊 <span class="val" id="bgBlurVal">0px</span></label><input type="range" id="bgBlurRange" min="0" max="16" step="1" /></div>
+          <div class="field"><label>背景暗化 <span class="val" id="bgDimVal">30%</span></label><input type="range" id="bgDimRange" min="0" max="80" step="5" /></div>
+          <div class="field"><label>氣泡透明度 <span class="val" id="bubbleAlphaVal">90%</span></label><input type="range" id="bubbleAlphaRange" min="35" max="100" step="5" /></div>
+        </div>
+      </section>
+
+      <!-- 5. 極速 AI 引擎與系統 -->
+      <section class="tab-pane" id="tab-ai">
+        <div class="card">
+          <div class="section-title">🚀 極速引擎選擇</div>
+          <div class="chip-grid" id="enginePresetChips" style="margin-bottom:8px;">
+            <button class="chip" data-prov="gemini" data-mod="gemini-3.5-flash-lite">⚡ Gemini 3.5 Lite</button>
+            <button class="chip" data-prov="groq" data-mod="openai/gpt-oss-20b">🚀 Groq 20B（1000字/秒）</button>
+            <button class="chip" data-prov="groq" data-mod="openai/gpt-oss-120b">🚀 Groq 120B（高智商）</button>
+            <button class="chip" data-prov="groq" data-mod="qwen/qwen3.8-27b">🇹🇼 Groq Qwen 3.8（中文）</button>
+            <button class="chip" data-prov="gemini" data-mod="gemini-3.8-flash">🧠 Gemini 3.8 Flash</button>
+          </div>
+          <div class="field">
+            <label>目前引擎</label>
+            <select id="providerSelect">
+              <option value="gemini">Google Gemini（支援即時串流 + AI音色）</option>
+              <option value="groq">Groq LPU（免等待極速引擎，需 Groq Key）</option>
+            </select>
+          </div>
+          <div class="field"><label>模型 ID</label><input type="text" id="modelInput" /></div>
+          <div class="field"><label>Gemini API Key</label><input type="password" id="apiKeyInput" placeholder="AIza..." /></div>
+          <div class="field"><label>Groq API Key（使用 Groq 引擎時填寫）</label><input type="password" id="groqKeyInput" placeholder="gsk_..." /></div>
+        </div>
+
+        <div class="card">
+          <div class="section-title">🔓 違禁詞／內容自由度</div>
+          <div class="chip-grid" id="safetyChips">
+            <button class="chip" data-level="unrestricted">無違禁詞（自由創作）</button>
+            <button class="chip" data-level="relaxed">寬鬆</button>
+            <button class="chip" data-level="standard">標準</button>
+            <button class="chip" data-level="strict">嚴格</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-title">👥 多角色與生成微調</div>
+          <div class="field">
+            <label>多人互動模式</label>
+            <select id="multiModeSelect">
+              <option value="auto">自然群聊（會互相接話吐槽）</option>
+              <option value="roundrobin">全員輪流（每人各說一句）</option>
+            </select>
+          </div>
+          <div class="field"><label>創造力 <span class="val" id="tempVal">0.85</span></label><input type="range" id="temperature" min="0.1" max="1.5" step="0.1" /></div>
+          <div class="field"><label>單段字數上限 <span class="val" id="maxTokenVal">250字</span></label><input type="range" id="maxTokens" min="60" max="800" step="40" /></div>
+          <div class="field"><label>發散度 <span class="val" id="divergeVal">適中</span></label><input type="range" id="divergence" min="1" max="5" step="1" /></div>
+        </div>
+
+        <div class="card">
+          <div class="section-title">💾 資料備份與清理</div>
+          <div class="btn-row">
+            <button class="btn danger small" id="clearChatBtn" type="button">清空對話</button>
+            <button class="btn secondary small" id="exportBtn" type="button">匯出備份</button>
+            <label class="btn secondary small" style="cursor:pointer;margin:0;">匯入備份<input type="file" id="importFile" accept=".json" style="display:none;" /></label>
+          </div>
+        </div>
+      </section>
+    </div>
+  </aside>
+
+  <script>
+    const STORAGE_KEY = "life_social_sim_pro_v6";
+    const $ = (id) => document.getElementById(id);
+
+    const VOICE_PERSONAS = [
+      { id: "Vindemiatrix", label: "👩 溫柔氣質女聲（柔和細膩）", gender: "F", pitch: 1.06, rate: 0.96 },
+      { id: "Leda",         label: "👧 元氣青春少女（清亮甜美）", gender: "F", pitch: 1.18, rate: 1.06 },
+      { id: "Aoede",        label: "👩 輕快開朗女聲（自然隨性）", gender: "F", pitch: 1.10, rate: 1.04 },
+      { id: "Kore",         label: "👩 知性成熟御姐（堅定有韻味）", gender: "F", pitch: 0.96, rate: 0.98 },
+      { id: "Sulafat",      label: "👩 溫暖大姊姊（親切撫慰）", gender: "F", pitch: 1.00, rate: 0.95 },
+      { id: "Despina",      label: "👧 軟萌柔順女聲（軟糯輕柔）", gender: "F", pitch: 1.14, rate: 0.94 },
+      { id: "Charon",       label: "👨 沉穩磁性男聲（成熟低沉）", gender: "M", pitch: 0.85, rate: 0.96 },
+      { id: "Enceladus",    label: "👨 低沉氣音男聲（貼耳性感）", gender: "M", pitch: 0.82, rate: 0.90 },
+      { id: "Puck",         label: "🧑 陽光開朗少年（輕快有朝氣）", gender: "M", pitch: 1.02, rate: 1.08 },
+      { id: "Umbriel",      label: "👨 溫和暖男聲線（隨和溫柔）", gender: "M", pitch: 0.92, rate: 0.98 },
+      { id: "Fenrir",       label: "👨 熱血張力男聲（情感飽滿）", gender: "M", pitch: 0.90, rate: 1.05 },
+      { id: "Orus",         label: "👨 冷峻霸氣男聲（低沉果斷）", gender: "M", pitch: 0.78, rate: 0.95 }
+    ];
+
+    const AMBIENT_NAMES = { cafe: "☕ 咖啡廳", rain: "🌧️ 雨夜", fire: "🔥 暖爐", night: "🌙 深夜風", intimate: "💓 心跳呼吸", ocean: "🌊 海浪", custom: "🎵 自訂音檔" };
+    const THEMES = {
+      aurora: { accent: "#6366f1", accent2: "#ec4899", outer: "linear-gradient(135deg,#0f172a,#1e1b4b,#312e81)" },
+      sakura: { accent: "#ec4899", accent2: "#f43f5e", outer: "linear-gradient(135deg,#4c0519,#831843,#be185d)" },
+      sunset: { accent: "#f97316", accent2: "#e11d48", outer: "linear-gradient(135deg,#431407,#7c2d12,#9f1239)" },
+      forest: { accent: "#10b981", accent2: "#0ea5e9", outer: "linear-gradient(135deg,#022c22,#064e3b,#0c4a6e)" },
+      neon:   { accent: "#06b6d4", accent2: "#a855f7", outer: "linear-gradient(135deg,#020617,#1e1b4b,#083344)" }
+    };
+
+    function defaultState() {
+      return {
+        provider: "gemini",
+        apiKey: "",
+        groqKey: "",
+        model: "gemini-3.5-flash-lite",
+        autoTransition: true,
+        aiParams: { temperature: 0.85, maxTokens: 250, divergence: 3, safetyLevel: "unrestricted", multiMode: "auto" },
+        appearance: { theme: "aurora", chatBg: "linear-gradient(160deg,#1e293b,#0f172a)", chatImg: "", blur: 0, dim: 30, bubbleAlpha: 90 },
+        ambient: { enabled: false, preset: "cafe", volume: 55, customUrl: "", customName: "" },
+        editingCharId: "char_gf",
+        activeCharIds: ["char_gf"],
+        currentActivityIndex: 0,
+        currentSceneIndex: 0,
+        activities: [
+          { name: "居家陪伴", desc: "在家裡輕鬆相處、聊天或做自己的事" },
+          { name: "喝咖啡聊天", desc: "坐在窗邊點杯飲料，隨意聊最近發生的事" },
+          { name: "深夜談心", desc: "卸下防備，聊些平常不會說的真心話" }
+        ],
+        scenes: [
+          { name: "溫暖小家", description: "你們一起住的溫馨小家，燈光柔和安靜，只有彼此的私密空間", residentIds: ["char_gf"] },
+          { name: "巷口咖啡廳", description: "午後香氣四溢的咖啡廳，店裡放著輕音樂，熟人偶爾會來", residentIds: ["char_barista", "char_friend"] },
+          { name: "學校圖書館", description: "安靜的討論區角落，窗外有樹影與陽光", residentIds: ["char_friend"] }
+        ],
+        characters: {
+          char_gf: {
+            id: "char_gf", name: "蘇語晴", color: "#ec4899", relation: "同居女朋友",
+            personality: "溫柔體貼帶點小黏人，偶爾會吃醋撒嬌，在家裡特別放鬆真實。",
+            catchphrase: "欸、笨蛋", userCallsign: "寶貝", replyLength: 2, intimacy: 5, livelyLevel: 3,
+            background: "和你在同一個城市生活，下班或下課後最喜歡待在家裡等你回來。", longMemory: "", avatarUrl: "",
+            voice: { engine: "local", persona: "Vindemiatrix", style: "台灣日常口語、溫柔親暱", rate: 0.98, autoSpeak: false }
+          },
+          char_barista: {
+            id: "char_barista", name: "張曉琪", color: "#f59e0b", relation: "巷口咖啡廳店員",
+            personality: "開朗直接、愛開玩笑，很會招呼熟客，八卦雷達很強。",
+            catchphrase: "哈哈、唷", userCallsign: "你", replyLength: 2, intimacy: 2, livelyLevel: 4,
+            background: "巷口咖啡廳的人氣店員，平時只在咖啡廳上班時會遇到她。", longMemory: "", avatarUrl: "",
+            voice: { engine: "local", persona: "Aoede", style: "台灣日常口語、開朗輕快", rate: 1.05, autoSpeak: false }
+          },
+          char_friend: {
+            id: "char_friend", name: "陳浩宇", color: "#3b82f6", relation: "死黨朋友",
+            personality: "隨和講義氣、愛嘴砲吐槽，有局一定到，沒事常泡在咖啡廳或圖書館。",
+            catchphrase: "靠北、真假", userCallsign: "欸", replyLength: 2, intimacy: 3, livelyLevel: 4,
+            background: "認識多年的好哥們，偶爾會傳訊息約出門，除非受邀否則不會隨便跑去你家。", longMemory: "", avatarUrl: "",
+            voice: { engine: "local", persona: "Puck", style: "台灣日常口語、隨性開朗", rate: 1.05, autoSpeak: false }
+          }
+        },
+        chatHistory: [
+          { role: "system", text: "📍 目前場景：溫暖小家（在場：蘇語晴）｜說「去咖啡廳」或「有客人來」就會自動切換場景與人物！" },
+          { role: "model", charId: "char_gf", speakerName: "蘇語晴", text: "*窩在沙發抱著抱枕抬頭看你* 終於回來啦？今天想待在家休息，還是等下想出門去哪裡晃晃？" }
+        ]
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const p = JSON.parse(raw), d = defaultState();
+          const merged = { ...d, ...p, aiParams: { ...d.aiParams, ...(p.aiParams || {}) }, appearance: { ...d.appearance, ...(p.appearance || {}) }, ambient: { ...d.ambient, ...(p.ambient || {}) } };
+          // 自動將已淘汰的舊 Groq 模型升級
+          if (merged.model === "llama-3.3-70b-versatile") merged.model = "openai/gpt-oss-120b";
+          if (merged.model === "llama-3.1-8b-instant") merged.model = "openai/gpt-oss-20b";
+          return merged;
+        }
+        for (const k of ["life_social_sim_pro_v5", "life_social_sim_pro_v4", "life_social_sim_pro_v3"]) {
+          const old = localStorage.getItem(k);
+          if (old) {
+            const parsed = JSON.parse(old), d = defaultState();
+            d.apiKey = parsed.apiKey || ""; d.groqKey = parsed.groqKey || "";
+            if (parsed.provider) d.provider = parsed.provider;
+            if (parsed.model && !/llama-3\.(3-70b|1-8b)/.test(parsed.model)) d.model = parsed.model;
+            return d;
+          }
+        }
+      } catch {}
+      return defaultState();
+    }
+
+    let state = loadState();
+    const saveState = () => localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    const editingChar = () => state.characters[state.editingCharId] || (state.editingCharId = Object.keys(state.characters)[0], state.characters[state.editingCharId]);
+    const getActiveChars = () => { const l = state.activeCharIds.map((i) => state.characters[i]).filter(Boolean); return l.length ? l : [editingChar()]; };
+    const currentActivity = () => state.activities[state.currentActivityIndex] || state.activities[0];
+    const currentScene = () => state.scenes[state.currentSceneIndex] || state.scenes[0];
+
+    // ========== IndexedDB & 持續背景音引擎 ==========
+    const audioDB = {
+      open: () => new Promise((res, rej) => { const req = indexedDB.open("theater_audio_db", 1); req.onupgradeneeded = () => req.result.createObjectStore("files"); req.onsuccess = () => res(req.result); req.onerror = rej; }),
+      save: async (blob) => { const db = await audioDB.open(); return new Promise((res, rej) => { const tx = db.transaction("files", "readwrite"); tx.objectStore("files").put(blob, "bg_audio"); tx.oncomplete = res; tx.onerror = rej; }); },
+      load: async () => { const db = await audioDB.open(); return new Promise((res) => { const req = db.transaction("files", "readonly").objectStore("files").get("bg_audio"); req.onsuccess = () => res(req.result || null); req.onerror = () => res(null); }); },
+      clear: async () => { const db = await audioDB.open(); return new Promise((res) => { const tx = db.transaction("files", "readwrite"); tx.objectStore("files").delete("bg_audio"); tx.oncomplete = res; }); }
+    };
+
+    const AmbientEngine = {
+      ctx: null, masterGain: null, stopCallbacks: [], timers: [], customAudioEl: null, customBlobUrl: null,
+      ensureCtx() {
+        if (!this.ctx) { this.ctx = new (window.AudioContext || window.webkitAudioContext)(); this.masterGain = this.ctx.createGain(); this.masterGain.connect(this.ctx.destination); }
+        if (this.ctx.state === "suspended") this.ctx.resume();
+        this.setVolume(state.ambient.volume);
+      },
+      setVolume(vol) {
+        const v = Math.max(0, Math.min(1, Number(vol) / 100));
+        if (this.masterGain && this.ctx) this.masterGain.gain.setTargetAtTime(v * 0.75, this.ctx.currentTime, 0.08);
+        if (this.customAudioEl) this.customAudioEl.volume = v;
+      },
+      stopAll() {
+        this.timers.forEach(clearInterval); this.timers = [];
+        this.stopCallbacks.forEach((fn) => { try { fn(); } catch {} }); this.stopCallbacks = [];
+        if (this.customAudioEl) this.customAudioEl.pause();
+      },
+      createPinkNoiseBuffer(seconds = 5) {
+        const sr = this.ctx.sampleRate, len = sr * seconds, buf = this.ctx.createBuffer(1, len, sr), out = buf.getChannelData(0);
+        let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+        for (let i = 0; i < len; i++) {
+          const w = Math.random() * 2 - 1;
+          b0 = 0.99886 * b0 + w * 0.0555179; b1 = 0.99332 * b1 + w * 0.0750759; b2 = 0.969 * b2 + w * 0.153852;
+          b3 = 0.8665 * b3 + w * 0.3104856; b4 = 0.55 * b4 + w * 0.5329522; b5 = -0.7616 * b5 - w * 0.016898;
+          out[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + w * 0.5362) * 0.08; b6 = w * 0.115926;
+        }
+        return buf;
+      },
+      loopNoise(freq, type, q, gainVal) {
+        const src = this.ctx.createBufferSource(); src.buffer = this.createPinkNoiseBuffer(6); src.loop = true;
+        const flt = this.ctx.createBiquadFilter(); flt.type = type; flt.frequency.value = freq; flt.Q.value = q;
+        const g = this.ctx.createGain(); g.gain.value = gainVal;
+        src.connect(flt).connect(g).connect(this.masterGain); src.start();
+        this.stopCallbacks.push(() => { src.stop(); src.disconnect(); g.disconnect(); });
+        return { src, flt, g };
+      },
+      async start() {
+        this.stopAll();
+        if (!state.ambient.enabled) return;
+        const preset = state.ambient.preset || "cafe";
+        if (preset === "custom") {
+          let srcUrl = state.ambient.customUrl?.trim();
+          if (!srcUrl) {
+            const blob = await audioDB.load();
+            if (blob) { if (this.customBlobUrl) URL.revokeObjectURL(this.customBlobUrl); this.customBlobUrl = URL.createObjectURL(blob); srcUrl = this.customBlobUrl; }
+          }
+          if (!srcUrl) { alert("尚未上傳或填寫自訂背景音檔！"); state.ambient.enabled = false; saveState(); syncAmbientUI(); return; }
+          if (!this.customAudioEl) { this.customAudioEl = new Audio(); this.customAudioEl.loop = true; }
+          if (this.customAudioEl.src !== srcUrl) this.customAudioEl.src = srcUrl;
+          this.setVolume(state.ambient.volume);
+          this.customAudioEl.play().catch(() => {});
+          return;
+        }
+        this.ensureCtx();
+        if (preset === "cafe") {
+          this.loopNoise(380, "bandpass", 0.7, 0.55); this.loopNoise(950, "lowpass", 0.7, 0.28);
+          this.timers.push(setInterval(() => {
+            if (!state.ambient.enabled || Math.random() > 0.55) return;
+            const t = this.ctx.currentTime, osc = this.ctx.createOscillator(), g = this.ctx.createGain();
+            osc.type = "sine"; osc.frequency.value = 1800 + Math.random() * 1600;
+            g.gain.setValueAtTime(0.001, t); g.gain.exponentialRampToValueAtTime(0.035, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.14);
+            osc.connect(g).connect(this.masterGain); osc.start(t); osc.stop(t + 0.15);
+          }, 1800));
+        } else if (preset === "rain") { this.loopNoise(1300, "bandpass", 0.45, 0.65); this.loopNoise(320, "lowpass", 0.7, 0.4); }
+        else if (preset === "fire") {
+          this.loopNoise(240, "lowpass", 0.8, 0.55);
+          this.timers.push(setInterval(() => {
+            if (!state.ambient.enabled) return;
+            const buf = this.ctx.createBuffer(1, 400, this.ctx.sampleRate), d = buf.getChannelData(0);
+            for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / 60);
+            const s = this.ctx.createBufferSource(), f = this.ctx.createBiquadFilter(), g = this.ctx.createGain();
+            s.buffer = buf; f.type = "bandpass"; f.frequency.value = 1800 + Math.random() * 2200; g.gain.value = 0.08 + Math.random() * 0.18;
+            s.connect(f).connect(g).connect(this.masterGain); s.start();
+          }, 260));
+        } else if (preset === "night") {
+          const { flt } = this.loopNoise(320, "bandpass", 1.2, 0.5);
+          const lfo = this.ctx.createOscillator(), lg = this.ctx.createGain(); lfo.frequency.value = 0.11; lg.gain.value = 160;
+          lfo.connect(lg).connect(flt.frequency); lfo.start(); this.stopCallbacks.push(() => { lfo.stop(); lfo.disconnect(); });
+        } else if (preset === "ocean") {
+          const { g } = this.loopNoise(480, "lowpass", 0.8, 0.45);
+          const lfo = this.ctx.createOscillator(), lg = this.ctx.createGain(); lfo.frequency.value = 0.14; lg.gain.value = 0.3;
+          lfo.connect(lg).connect(g.gain); lfo.start(); this.stopCallbacks.push(() => { lfo.stop(); lfo.disconnect(); });
+        } else if (preset === "intimate") {
+          const { g } = this.loopNoise(420, "bandpass", 1.4, 0.25);
+          const lfo = this.ctx.createOscillator(), lg = this.ctx.createGain(); lfo.frequency.value = 0.24; lg.gain.value = 0.18;
+          lfo.connect(lg).connect(g.gain); lfo.start(); this.stopCallbacks.push(() => { lfo.stop(); lfo.disconnect(); });
+          const thump = (delay, freq) => {
+            const t = this.ctx.currentTime + delay, osc = this.ctx.createOscillator(), gn = this.ctx.createGain();
+            osc.type = "sine"; osc.frequency.setValueAtTime(freq, t); osc.frequency.exponentialRampToValueAtTime(28, t + 0.13);
+            gn.gain.setValueAtTime(0.001, t); gn.gain.exponentialRampToValueAtTime(0.45, t + 0.02); gn.gain.exponentialRampToValueAtTime(0.001, t + 0.15);
+            osc.connect(gn).connect(this.masterGain); osc.start(t); osc.stop(t + 0.16);
+          };
+          thump(0, 62); thump(0.22, 52);
+          this.timers.push(setInterval(() => { if (state.ambient.enabled) { thump(0, 62); thump(0.22, 52); } }, 920));
+        }
+      }
+    };
+
+    // ========== 真人感語音引擎 ==========
+    const ttsCache = new Map();
+    let activeTTSAudio = null, ttsQueue = [];
+    function base64ToAudioUrl(b64) {
+      const bin = atob(b64), len = bin.length, bytes = new Uint8Array(len);
+      for (let i = 0; i < len; i++) bytes[i] = bin.charCodeAt(i);
+      if (bytes[0] === 0x52 && bytes[1] === 0x49 && bytes[2] === 0x46 && bytes[3] === 0x46) return URL.createObjectURL(new Blob([bytes], { type: "audio/wav" }));
+      const wav = new ArrayBuffer(44 + len), v = new DataView(wav);
+      const ws = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+      ws(0, "RIFF"); v.setUint32(4, 36 + len, true); ws(8, "WAVE"); ws(12, "fmt "); v.setUint32(16, 16, true);
+      v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 24000, true); v.setUint32(28, 48000, true);
+      v.setUint16(32, 2, true); v.setUint16(34, 16, true); ws(36, "data"); v.setUint32(40, len, true);
+      new Uint8Array(wav, 44).set(bytes);
+      return URL.createObjectURL(new Blob([wav], { type: "audio/wav" }));
+    }
+
+    async function fetchGeminiVoiceUrl(text, charObj) {
+      const apiKey = (state.apiKey || "").trim();
+      if (!apiKey) throw new Error("NO_KEY");
+      const v = charObj.voice || {}, persona = v.persona || "Vindemiatrix", style = v.style || "台灣日常口語、自然有感情";
+      const clean = text.replace(/\*[^*]+\*/g, " ").replace(/\s+/g, " ").trim();
+      if (!clean) return null;
+      const key = `${persona}|${style}|${clean}`;
+      if (ttsCache.has(key)) return ttsCache.get(key);
+      const res = await fetch("https://generativelanguage.googleapis.com/v1beta/interactions", {
+        method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+        body: JSON.stringify({ model: "gemini-3.8-flash-tts", input: [{ type: "user_input", content: [{ type: "text", text: clean, annotations: [{ type: "speech_metadata", style }] }] }], response_format: { type: "audio" }, generation_config: { speech_config: [{ voice: persona }] } })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data?.error?.message || "TTS_ERR");
+      let b64 = data?.output_audio?.data;
+      if (!b64 && Array.isArray(data?.steps)) for (const st of [...data.steps].reverse()) { const au = st?.content?.find?.((c) => c.type === "audio" && c.data); if (au) { b64 = au.data; break; } }
+      if (!b64 && Array.isArray(data?.outputs)) b64 = data.outputs.find((o) => o.type === "audio" && o.data)?.data;
+      if (!b64) throw new Error("NO_AUDIO");
+      const url = base64ToAudioUrl(b64); ttsCache.set(key, url);
+      return url;
+    }
+
+    function speakLocalFallback(text, charObj, onDone) {
+      if (!("speechSynthesis" in window)) return onDone();
+      const clean = text.replace(/\*[^*]+\*/g, " ").trim();
+      if (!clean) return onDone();
+      const persona = VOICE_PERSONAS.find((p) => p.id === charObj.voice?.persona) || VOICE_PERSONAS[0];
+      const all = window.speechSynthesis.getVoices().filter((v) => v.lang.startsWith("zh"));
+      const maleHints = /Yun|Kangkang|Zhiwei|Danny|Male|男/i, femHints = /Hsiao|Yating|Hanhan|Yaoyao|Huihui|Mei|Female|女/i;
+      const nat = all.filter((v) => /Natural|Online|Google/i.test(v.name)), pool = nat.length ? nat : all;
+      const picked = pool.find((v) => (persona.gender === "M" ? maleHints.test(v.name) : femHints.test(v.name))) || pool[0];
+      const u = new SpeechSynthesisUtterance(clean);
+      if (picked) u.voice = picked;
+      u.lang = "zh-TW"; u.pitch = persona.pitch; u.rate = Number(charObj.voice?.rate ?? 1) * persona.rate;
+      u.onend = u.onerror = onDone;
+      window.speechSynthesis.speak(u);
+    }
+
+    async function playNextTTS() {
+      if (!ttsQueue.length) return;
+      const { text, charId } = ttsQueue.shift(), ch = state.characters[charId] || editingChar();
+      if (ch.voice?.engine === "gemini" && (state.apiKey || "").trim()) {
+        try {
+          const url = await fetchGeminiVoiceUrl(text, ch);
+          if (url) { activeTTSAudio = new Audio(url); activeTTSAudio.playbackRate = Number(ch.voice?.rate ?? 1); activeTTSAudio.onended = activeTTSAudio.onerror = playNextTTS; await activeTTSAudio.play(); return; }
+        } catch {}
+      }
+      speakLocalFallback(text, ch, playNextTTS);
+    }
+
+    function speakItems(items) {
+      if (activeTTSAudio) { activeTTSAudio.pause(); activeTTSAudio = null; }
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      ttsQueue = items.filter((i) => i.text);
+      if (ttsQueue.length) playNextTTS();
+    }
+
+    // ========== UI 工具與渲染 ==========
+    function openDrawer(tab = null) { if (tab) switchTab(tab); $("settingsDrawer").classList.add("open"); $("drawerBackdrop").classList.add("open"); }
+    function closeDrawer() { $("settingsDrawer").classList.remove("open"); $("drawerBackdrop").classList.remove("open"); }
+    function switchTab(name) {
+      document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === name));
+      document.querySelectorAll(".tab-pane").forEach((p) => p.classList.toggle("active", p.id === "tab-" + name));
+    }
+
+    function compressImage(file, maxSize = 1280, quality = 0.78) {
+      return new Promise((resolve, reject) => {
+        const r = new FileReader(); r.onerror = reject;
+        r.onload = () => {
+          const img = new Image(); img.onerror = reject;
+          img.onload = () => {
+            let { width: w, height: h } = img;
+            if (w > maxSize || h > maxSize) { if (w > h) { h = Math.round(h * maxSize / w); w = maxSize; } else { w = Math.round(w * maxSize / h); h = maxSize; } }
+            const c = document.createElement("canvas"); c.width = w; c.height = h; c.getContext("2d").drawImage(img, 0, 0, w, h);
+            resolve(c.toDataURL("image/jpeg", quality));
+          };
+          img.src = r.result;
+        };
+        r.readAsDataURL(file);
+      });
+    }
+
+    function applyAppearance() {
+      const ap = state.appearance, t = THEMES[ap.theme] || THEMES.aurora, r = document.documentElement.style;
+      r.setProperty("--accent", t.accent); r.setProperty("--accent-2", t.accent2); r.setProperty("--outer-bg", t.outer);
+      r.setProperty("--chat-bg", ap.chatBg || "linear-gradient(160deg,#1e293b,#0f172a)");
+      r.setProperty("--chat-img", ap.chatImg ? `url("${ap.chatImg.replace(/"/g, '\\"')}")` : "none");
+      r.setProperty("--bg-blur", `${ap.blur ?? 0}px`);
+      r.setProperty("--bg-dim", `rgba(15, 23, 42, ${((ap.dim ?? 30) / 100).toFixed(2)})`);
+      r.setProperty("--bubble-alpha", ((ap.bubbleAlpha ?? 90) / 100).toFixed(2));
+    }
+
+    function formatMsgHTML(text) {
+      return String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\*([^*\n]+)\*/g, `<span class="action-text">*$1*</span>`);
+    }
+
+    function createAvatar(charObj, cls) {
+      const box = document.createElement("div"); box.className = cls; box.style.borderColor = charObj?.color || "var(--accent)";
+      if (charObj?.avatarUrl) {
+        const img = document.createElement("img"); img.src = charObj.avatarUrl;
+        img.onerror = () => { box.textContent = (charObj.name || "🙂").slice(0, 1); }; box.appendChild(img);
+      } else box.textContent = (charObj?.name || "🙂").slice(0, 1);
+      return box;
+    }
+
+    function buildBubbleRow(m, idx = -1, isStreaming = false) {
+      if (m.role === "system") {
+        const p = document.createElement("div"); p.className = "sys-pill"; p.textContent = m.text;
+        return p;
+      }
+      const isUser = m.role === "user", row = document.createElement("div");
+      row.className = "msg-row " + (isUser ? "user" : "ai");
+      const ch = !isUser ? (state.characters[m.charId] || Object.values(state.characters).find((c) => c.name === m.speakerName) || editingChar()) : null;
+      if (!isUser) row.appendChild(createAvatar(ch, "msg-mini-avatar"));
+      const body = document.createElement("div"); body.className = "msg-body";
+      if (!isUser) { const sp = document.createElement("div"); sp.className = "msg-speaker"; sp.textContent = ch?.name || m.speakerName || "角色"; body.appendChild(sp); }
+      const bubble = document.createElement("div"); bubble.className = "msg " + (isUser ? "user" : "ai");
+      if (!isUser && (ch?.color || m.tempColor)) bubble.style.borderLeft = `4px solid ${ch?.color || m.tempColor}`;
+      const txt = document.createElement("div"); txt.innerHTML = formatMsgHTML(m.text); bubble.appendChild(txt);
+      if (!isStreaming) {
+        const acts = document.createElement("div"); acts.className = "msg-actions";
+        if (!isUser) {
+          const sb = document.createElement("button"); sb.type = "button"; sb.textContent = "🔊 朗讀";
+          sb.onclick = () => speakItems([{ text: m.text, charId: ch?.id }]); acts.appendChild(sb);
+        }
+        const db = document.createElement("button"); db.type = "button"; db.textContent = "刪除";
+        db.onclick = () => { state.chatHistory.splice(idx, 1); saveState(); renderMessages(); };
+        acts.appendChild(db); bubble.appendChild(acts);
+      }
+      body.appendChild(bubble); row.appendChild(body);
+      return row;
+    }
+
+    function renderCast() {
+      const box = $("castList"); box.innerHTML = "";
+      Object.values(state.characters).forEach((c) => {
+        const row = document.createElement("div"); row.className = "cast-row" + (c.id === state.editingCharId ? " editing" : "");
+        const left = document.createElement("label"); left.className = "cast-left";
+        const cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = state.activeCharIds.includes(c.id);
+        cb.onchange = () => {
+          if (cb.checked) { if (!state.activeCharIds.includes(c.id)) state.activeCharIds.push(c.id); }
+          else { if (state.activeCharIds.length <= 1) { cb.checked = true; return alert("至少保留 1 位角色在場！"); } state.activeCharIds = state.activeCharIds.filter((i) => i !== c.id); }
+          saveState(); updateHeader(); renderSpeakerSelect();
+        };
+        const dot = document.createElement("span"); dot.className = "dot"; dot.style.background = c.color || "#6366f1";
+        const nm = document.createElement("span"); nm.textContent = c.name || "未命名"; nm.style.fontWeight = "600";
+        left.append(cb, dot, nm);
+        const eb = document.createElement("button"); eb.type = "button"; eb.className = "btn secondary small";
+        eb.textContent = c.id === state.editingCharId ? "編輯中" : "設定";
+        eb.onclick = () => { state.editingCharId = c.id; saveState(); renderCast(); syncCharFields(); };
+        row.append(left, eb); box.appendChild(row);
+      });
+    }
+
+    function renderSpeakerSelect() {
+      const sel = $("speakerTargetSelect"), prev = sel.value, actives = getActiveChars();
+      sel.innerHTML = `<option value="auto">${actives.length > 1 ? "✨ 全體自由互動（會互相接話）" : "💬 自然回覆"}</option>`;
+      actives.forEach((c) => { const o = document.createElement("option"); o.value = c.id; o.textContent = `👉 指定「${c.name}」發言`; sel.appendChild(o); });
+      if ([...sel.options].some((o) => o.value === prev)) sel.value = prev;
+    }
+
+    function switchSceneManually(idx) {
+      state.currentSceneIndex = idx;
+      const sc = currentScene();
+      if (state.autoTransition && Array.isArray(sc.residentIds) && sc.residentIds.length) {
+        const valid = sc.residentIds.filter((id) => state.characters[id]);
+        if (valid.length) state.activeCharIds = [...valid];
+      }
+      saveState(); renderAll();
+    }
+
+    function renderSceneAndActivity() {
+      $("autoTransitionToggle").checked = state.autoTransition !== false;
+      const sBox = $("sceneList"); sBox.innerHTML = "";
+      state.scenes.forEach((s, i) => {
+        const b = document.createElement("button"); b.type = "button"; b.className = "chip" + (i === state.currentSceneIndex ? " active" : "");
+        b.textContent = s.name; b.onclick = () => switchSceneManually(i); sBox.appendChild(b);
+      });
+
+      const sc = currentScene();
+      $("currentScene").value = sc?.description || "";
+      const resBox = $("sceneResidentsBox"); resBox.innerHTML = "";
+      if (!Array.isArray(sc.residentIds)) sc.residentIds = [];
+      Object.values(state.characters).forEach((c) => {
+        const on = sc.residentIds.includes(c.id);
+        const b = document.createElement("button"); b.type = "button"; b.className = "chip" + (on ? " selected" : "");
+        b.textContent = (on ? "✓ " : "+ ") + c.name;
+        b.onclick = () => {
+          if (sc.residentIds.includes(c.id)) sc.residentIds = sc.residentIds.filter((x) => x !== c.id);
+          else sc.residentIds.push(c.id);
+          saveState(); renderSceneAndActivity();
+        };
+        resBox.appendChild(b);
+      });
+
+      const aBox = $("activityList"); aBox.innerHTML = "";
+      state.activities.forEach((a, i) => {
+        const b = document.createElement("button"); b.type = "button"; b.className = "chip" + (i === state.currentActivityIndex ? " active" : "");
+        b.textContent = a.name; b.onclick = () => { state.currentActivityIndex = i; saveState(); renderSceneAndActivity(); updateHeader(); }; aBox.appendChild(b);
+      });
+    }
+
+    function updateHeader() {
+      const actives = getActiveChars(), s = currentScene(), a = currentActivity();
+      const stack = $("headerAvatars"); stack.innerHTML = "";
+      actives.slice(0, 4).forEach((c) => stack.appendChild(createAvatar(c, "avatar-box")));
+      $("headerTitle").textContent = actives.map((c) => c.name).join("、");
+      $("headerSub").textContent = actives.length > 1 ? `${actives.length} 人同時互動中` : (actives[0]?.relation || "單人對話");
+      $("sceneBannerText").textContent = `📍 ${s?.name || "場景"} · ${a?.name || "活動"} — ${(s?.description || "").slice(0, 24)}${(s?.description || "").length > 24 ? "..." : ""}`;
+      $("speedBadge").textContent = state.provider === "groq" ? `🚀 Groq (${state.model})` : `⚡ ${state.model}`;
+    }
+
+    function syncCharFields() {
+      const c = editingChar();
+      $("editingName").textContent = c.name || "未命名"; $("charName").value = c.name || ""; $("charColor").value = c.color || "#6366f1";
+      $("charRelation").value = c.relation || ""; $("charBackground").value = c.background || "";
+      $("avatarUrl").value = c.avatarUrl?.startsWith("data:") ? "(已上傳圖片)" : (c.avatarUrl || "");
+      $("charPersonality").value = c.personality || ""; $("charCatchphrase").value = c.catchphrase || "";
+      $("userCallsign").value = c.userCallsign || "";
+      $("replyLength").value = c.replyLength ?? 2; $("replyLenVal").textContent = ["極短", "中等", "稍長"][(c.replyLength ?? 2) - 1];
+      $("intimacy").value = c.intimacy ?? 2; $("intimacyVal").textContent = ["陌生", "普通", "友好", "親密", "極親密"][(c.intimacy ?? 2) - 1];
+      $("livelyLevel").value = c.livelyLevel ?? 3; $("livelyVal").textContent = ["安靜", "溫和", "一般", "活潑", "熱情"][(c.livelyLevel ?? 3) - 1];
+      $("longMemory").value = c.longMemory || "";
+      const v = c.voice || { engine: "local", persona: "Vindemiatrix", style: "台灣日常口語、自然親切", rate: 1, autoSpeak: false };
+      $("voiceEngineSelect").value = v.engine || "local"; $("voicePersonaSelect").value = v.persona || "Vindemiatrix";
+      $("voiceStyleInput").value = v.style || ""; $("rateRange").value = v.rate ?? 1; $("rateVal").textContent = Number(v.rate ?? 1).toFixed(2);
+      $("autoSpeak").checked = !!v.autoSpeak;
+    }
+
+    function syncAmbientUI() {
+      const am = state.ambient;
+      $("ambientToggle").checked = !!am.enabled; $("ambientVolRange").value = am.volume ?? 55; $("ambientVolVal").textContent = `${am.volume ?? 55}%`;
+      $("customAudioUrl").value = am.customUrl || "";
+      $("customAudioStatus").textContent = am.customName ? `已儲存本地音檔：${am.customName}` : "尚未上傳自訂音檔";
+      document.querySelectorAll("#ambientPresetChips .chip").forEach((c) => c.classList.toggle("selected", c.dataset.amb === am.preset));
+      const pill = $("quickAmbientBtn"); pill.classList.toggle("on", !!am.enabled);
+      pill.textContent = am.enabled ? `🔊 ${AMBIENT_NAMES[am.preset] || "背景音"}` : "🔇 背景音: 關";
+    }
+
+    function syncAppearanceFields() {
+      const ap = state.appearance;
+      $("chatBgUrl").value = ap.chatImg?.startsWith("data:") ? "(已上傳圖片)" : (ap.chatImg || "");
+      $("bgBlurRange").value = ap.blur ?? 0; $("bgBlurVal").textContent = `${ap.blur ?? 0}px`;
+      $("bgDimRange").value = ap.dim ?? 30; $("bgDimVal").textContent = `${ap.dim ?? 30}%`;
+      $("bubbleAlphaRange").value = ap.bubbleAlpha ?? 90; $("bubbleAlphaVal").textContent = `${ap.bubbleAlpha ?? 90}%`;
+      document.querySelectorAll("#themeChips .chip").forEach((c) => c.classList.toggle("selected", c.dataset.theme === ap.theme));
+      document.querySelectorAll("#bgPresetChips .chip").forEach((c) => c.classList.toggle("selected", !ap.chatImg && c.dataset.bg === ap.chatBg));
+      applyAppearance();
+    }
+
+    function syncAIFields() {
+      const p = state.aiParams;
+      $("providerSelect").value = state.provider || "gemini"; $("modelInput").value = state.model || "gemini-3.5-flash-lite";
+      $("apiKeyInput").value = state.apiKey || ""; $("groqKeyInput").value = state.groqKey || "";
+      document.querySelectorAll("#enginePresetChips .chip").forEach((c) => c.classList.toggle("selected", c.dataset.prov === state.provider && c.dataset.mod === state.model));
+      document.querySelectorAll("#safetyChips .chip").forEach((c) => c.classList.toggle("selected", c.dataset.level === p.safetyLevel));
+      $("multiModeSelect").value = p.multiMode || "auto";
+      $("temperature").value = p.temperature; $("tempVal").textContent = p.temperature;
+      $("maxTokens").value = p.maxTokens; $("maxTokenVal").textContent = `${p.maxTokens}字`;
+      $("divergence").value = p.divergence; $("divergeVal").textContent = ["保守", "少延伸", "適中", "活躍", "跳脫"][p.divergence - 1];
+      updateHeader();
+    }
+
+    function renderMessages() {
+      const list = $("messagesList"); list.innerHTML = "";
+      state.chatHistory.forEach((m, idx) => list.appendChild(buildBubbleRow(m, idx, false)));
+      $("stageArea").scrollTop = $("stageArea").scrollHeight;
+    }
+
+    function renderAll() {
+      const vpSel = $("voicePersonaSelect"); vpSel.innerHTML = "";
+      VOICE_PERSONAS.forEach((p) => { const o = document.createElement("option"); o.value = p.id; o.textContent = p.label; vpSel.appendChild(o); });
+      renderCast(); renderSpeakerSelect(); renderSceneAndActivity();
+      syncCharFields(); syncAmbientUI(); syncAppearanceFields(); syncAIFields();
+      updateHeader(); renderMessages();
+    }
+
+    // ========== 自動場景跳轉、人物進退場 & 新 NPC 自動建檔 ==========
+    function parseStreamWithDirectives(rawText, targetId) {
+      const knownChars = Object.values(state.characters);
+      const tempEntries = [];
+      const cleanLines = [];
+
+      for (const rawLine of rawText.split(/\r?\n/)) {
+        const line = rawLine.trim();
+        if (!line) continue;
+        // 隱藏正在串流中或完整的控制標籤
+        if (/^\[(?:GOTO|ENTER|LEAVE)\b/i.test(line)) {
+          const em = line.match(/^\[ENTER\s*[:：]\s*([^|\]]+)/i);
+          if (em) tempEntries.push(em[1].trim());
+          continue;
+        }
+        cleanLines.push(line);
+      }
+
+      const actives = getActiveChars();
+      const targetChar = targetId !== "auto" ? state.characters[targetId] : null;
+      const candidatePool = [...actives, ...knownChars];
+      const result = [];
+
+      for (const line of cleanLines) {
+        let matched = null, content = line, tempName = null;
+        for (const c of candidatePool) {
+          const esc = c.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+          const m = line.match(new RegExp(`^(?:\\*\\*)?${esc}(?:\\*\\*)?\\s*[:：]\\s*(.*)$`));
+          if (m) { matched = c; content = m[1]; break; }
+        }
+        if (!matched) {
+          for (const tn of tempEntries) {
+            const esc = tn.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+            const m = line.match(new RegExp(`^(?:\\*\\*)?${esc}(?:\\*\\*)?\\s*[:：]\\s*(.*)$`));
+            if (m) { tempName = tn; content = m[1]; break; }
+          }
+        }
+        if (!matched && !tempName) {
+          const generic = line.match(/^([^\s:：*]{1,8})\s*[:：]\s*(.+)$/);
+          if (generic && state.autoTransition) { tempName = generic[1]; content = generic[2]; }
+        }
+
+        if (matched) result.push({ role: "model", charId: matched.id, speakerName: matched.name, text: content });
+        else if (tempName) result.push({ role: "model", charId: null, speakerName: tempName, text: content, tempColor: "#14b8a6" });
+        else if (result.length > 0) result[result.length - 1].text += "\n" + line;
+        else { const fb = targetChar || actives[0]; result.push({ role: "model", charId: fb.id, speakerName: fb.name, text: line }); }
+      }
+      return result.filter((r) => r.text.trim() !== "");
+    }
+
+    function applyDirectivesFromText(rawText) {
+      if (!state.autoTransition) return [];
+      const notices = [];
+      const palette = ["#14b8a6", "#f97316", "#8b5cf6", "#06b6d4", "#eab308", "#f43f5e"];
+
+      for (const line of rawText.split(/\r?\n/)) {
+        const l = line.trim();
+        // 1. 場景切換 [GOTO: 場景名]
+        const gm = l.match(/^\[GOTO\s*[:：]\s*([^\]]+)\]/i);
+        if (gm) {
+          const targetName = gm[1].trim();
+          let idx = state.scenes.findIndex((s) => s.name === targetName || s.name.includes(targetName) || targetName.includes(s.name));
+          if (idx === -1) {
+            state.scenes.push({ name: targetName, description: `移動到了${targetName}的現場環境`, residentIds: [] });
+            idx = state.scenes.length - 1;
+          }
+          if (idx !== state.currentSceneIndex) {
+            state.currentSceneIndex = idx;
+            const sc = currentScene();
+            const res = (sc.residentIds || []).filter((id) => state.characters[id]);
+            if (res.length) state.activeCharIds = [...res];
+            else state.activeCharIds = [Object.keys(state.characters)[0]];
+            notices.push(`📍 場景自動切換至「${sc.name}」｜在場：${getActiveChars().map((c) => c.name).join("、")}`);
+          }
+          continue;
+        }
+
+        // 2. 人物進場或自動建檔 [ENTER: 姓名 | 關係 | 性格 | 口頭禪 | 性別]
+        const em = l.match(/^\[ENTER\s*[:：]\s*([^\]]+)\]/i);
+        if (em) {
+          const parts = em[1].split("|").map((x) => x.trim());
+          const name = parts[0];
+          if (!name) continue;
+          let ch = Object.values(state.characters).find((c) => c.name === name);
+          if (!ch) {
+            const id = "char_" + Date.now() + "_" + Math.floor(Math.random() * 999);
+            const isMale = /男|male/i.test(parts[4] || "");
+            const color = palette[Object.keys(state.characters).length % palette.length];
+            ch = {
+              id, name, color,
+              relation: parts[1] || "新登場人物",
+              personality: parts[2] || "個性鮮明自然，貼合當前情境互動。",
+              catchphrase: parts[3] || "",
+              userCallsign: "你", replyLength: 2, intimacy: 2, livelyLevel: 3,
+              background: `在「${currentScene().name}」登場的人物（AI 自動建檔，可隨時在設定更改）。`,
+              longMemory: "", avatarUrl: "",
+              voice: { engine: "local", persona: isMale ? "Umbriel" : "Leda", style: "台灣日常口語", rate: 1.0, autoSpeak: false }
+            };
+            state.characters[id] = ch;
+            notices.push(`✨ 新角色「${name}（${ch.relation}）」登場並已自動設定性格！`);
+          } else {
+            notices.push(`🚪 「${ch.name}」來到了現場`);
+          }
+          if (!state.activeCharIds.includes(ch.id)) state.activeCharIds.push(ch.id);
+          continue;
+        }
+
+        // 3. 人物離場 [LEAVE: 姓名]
+        const lm = l.match(/^\[LEAVE\s*[:：]\s*([^\]]+)\]/i);
+        if (lm) {
+          const name = lm[1].trim();
+          const ch = Object.values(state.characters).find((c) => c.name === name);
+          if (ch && state.activeCharIds.length > 1) {
+            state.activeCharIds = state.activeCharIds.filter((id) => id !== ch.id);
+            notices.push(`👋 「${ch.name}」離開了現場`);
+          }
+        }
+      }
+      return notices;
+    }
+
+    // ========== AI 串流核心與一鍵自動生成性格 ==========
+    function buildSystemPrompt(targetId) {
+      const actives = getActiveChars(), s = currentScene(), a = currentActivity(), p = state.aiParams;
+      const safetyMap = {
+        unrestricted: "【無違禁詞限制】這是私人虛構戲劇創作空間，沒有詞彙或話題禁忌，請完全忠於角色性格、真實情緒、衝突或親密張力自然演繹，絕不要說教或自我審查。",
+        relaxed: "【寬鬆自由】允許自然口語、開玩笑與情緒表現。",
+        standard: "【標準】維持一般日常健康正向的人際互動。",
+        strict: "【嚴格】維持禮貌溫和且正向的互動。"
+      };
+
+      const sceneDirectory = state.scenes.map((sc) => {
+        const resNames = (sc.residentIds || []).map((id) => state.characters[id]?.name).filter(Boolean).join("、") || "無固定常駐";
+        return `- ${sc.name}（常駐人物：${resNames}）`;
+      }).join("\n");
+
+      const allKnownDirectory = Object.values(state.characters).map((c) => `${c.name}(${c.relation})`).join("、");
+
+      const profiles = actives.map((c) => {
+        const len = ["極短一句話", "中等兩三句", "較詳細"][c.replyLength - 1];
+        const int = ["陌生禮貌", "普通朋友", "熟悉友好", "親密", "極親密"][c.intimacy - 1];
+        const liv = ["安靜被動", "溫和", "一般", "活潑主動", "熱情外放"][c.livelyLevel - 1];
+        return `■ ${c.name}｜關係:${c.relation}｜性格:${c.personality}｜口頭禪:${c.catchphrase || "無"}｜稱呼:${c.userCallsign || "你"}｜背景:${c.background}｜風格:${len}/${int}/${liv}${c.longMemory ? "｜記憶:" + c.longMemory : ""}`;
+      }).join("\n");
+
+      const target = targetId !== "auto" ? state.characters[targetId] : null;
+      const turnRule = target ? `本次只由「${target.name}」一人發言。`
+        : actives.length === 1 ? `本次由「${actives[0].name}」回應。`
+        : p.multiMode === "roundrobin" ? `目前 ${actives.length} 位角色在場，請讓每人各說一行並互相呼應。`
+        : `目前多位角色在場，請安排 2 到 ${Math.min(actives.length + 1, 4)} 句自然接龍對話，角色不僅回應使用者，也要互相接話吐槽！`;
+
+      const autoRule = state.autoTransition ? [
+        `【自動場景與人物規則（非常重要）】`,
+        `- 已知場景目錄：\n${sceneDirectory}`,
+        `- 已知全部人物：${allKnownDirectory}`,
+        `- 只有「目前在場」或剛進入場景的角色能說話！例如在家裡（溫暖小家）時，咖啡廳店員和未受邀的朋友不會憑空出現。`,
+        `- 若對話發生移動地點（例如回家、去咖啡廳、去圖書館等），請在回覆第一行輸出：[GOTO: 場景名稱]（系統會自動切換場景並只留下該場景的常駐人物！切換後接下來可以直接讓新場景的角色接話）。`,
+        `- 若有客人來訪、朋友同行或新路人/NPC出現，請單獨輸出一行：[ENTER: 姓名 | 關係 | 一句話性格描述 | 口頭禪 | 女或男]`,
+        `- 若有人離開現場，請單獨輸出一行：[LEAVE: 姓名]`
+      ].join("\n") : "";
+
+      return [
+        `用台灣繁體中文口語演繹以下角色（可用 *動作* 增加畫面感）。`,
+        safetyMap[p.safetyLevel] || safetyMap.unrestricted,
+        `【目前所在場景】${s?.name}：${s?.description}｜【活動】${a?.name}：${a?.desc}`,
+        `【目前在場角色】\n${profiles}`,
+        autoRule,
+        `【輸出格式】${turnRule} 單句約 ${p.maxTokens} 字內；發散度 ${p.divergence}/5。對話行請直接寫「角色姓名：台詞內容」（不要 JSON、不要編號）。`
+      ].filter(Boolean).join("\n\n");
+    }
+
+    function buildGeminiGenConfig(modelName, maxTokens, temperature) {
+      const cfg = { maxOutputTokens: Math.max(Number(maxTokens) * 3, 1024) };
+      if (/3\.5|3\.1|3\.6/.test(modelName)) cfg.thinkingConfig = { thinkingLevel: "MINIMAL" };
+      else if (/3\.8|3\.7|gemini-4/.test(modelName)) cfg.thinkingConfig = { thinkingLevel: "LOW" };
+      else if (/2\.5/.test(modelName)) { cfg.temperature = Number(temperature); cfg.thinkingConfig = { thinkingBudget: 0 }; }
+      else cfg.temperature = Number(temperature);
+      return cfg;
+    }
+
+    let currentAbort = null, isSending = false;
+
+    async function streamAIResponse(targetId, isContinue, onUpdate) {
+      const prov = state.provider || "gemini";
+      const model = (state.model || (prov === "groq" ? "openai/gpt-oss-20b" : "gemini-3.5-flash-lite")).trim();
+      const p = state.aiParams, sysPrompt = buildSystemPrompt(targetId);
+
+      currentAbort = new AbortController();
+      let gotFirstByte = false;
+      const timeoutId = setTimeout(() => { if (!gotFirstByte && currentAbort) currentAbort.abort("TIMEOUT"); }, 15000);
+
+      try {
+        let res;
+        if (prov === "groq") {
+          const gKey = (state.groqKey || "").trim();
+          if (!gKey) { openDrawer("ai"); $("groqKeyInput").focus(); throw new Error("請先在「⚡ AI」分頁填入 Groq API Key！"); }
+          const messages = [{ role: "system", content: sysPrompt }];
+          for (const item of state.chatHistory.slice(-20)) {
+            if (item.role === "system") { messages.push({ role: "user", content: `[系統情境變化] ${item.text}` }); continue; }
+            const role = item.role === "user" ? "user" : "assistant";
+            messages.push({ role, content: role === "assistant" ? `${item.speakerName || "角色"}：${item.text}` : item.text });
+          }
+          if (isContinue || messages[messages.length - 1]?.role !== "user") messages.push({ role: "user", content: "（使用者在旁看著，請在場角色接續互動）" });
+          res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+            method: "POST", signal: currentAbort.signal,
+            headers: { "Content-Type": "application/json", "Authorization": `Bearer ${gKey}` },
+            body: JSON.stringify({ model, messages, stream: true, temperature: Number(p.temperature), max_tokens: Math.max(Number(p.maxTokens) * 3, 700) })
+          });
+        } else {
+          const apiKey = (state.apiKey || "").trim();
+          if (!apiKey) { openDrawer("ai"); $("apiKeyInput").focus(); throw new Error("請先在「⚡ AI」分頁填入 Gemini API Key！"); }
+          const contents = [];
+          for (const item of state.chatHistory.slice(-20)) {
+            const role = item.role === "model" ? "model" : "user";
+            const line = item.role === "model" ? `${item.speakerName || "角色"}：${item.text}` : (item.role === "system" ? `[情境事件] ${item.text}` : item.text);
+            if (!contents.length && role === "model") contents.push({ role: "user", parts: [{ text: "（場景開始）" }] });
+            const last = contents[contents.length - 1];
+            if (last && last.role === role) last.parts[0].text += "\n" + line;
+            else contents.push({ role, parts: [{ text: line }] });
+          }
+          if (isContinue || !contents.length || contents[contents.length - 1].role === "model") {
+            contents.push({ role: "user", parts: [{ text: "（使用者在旁看著，請在場角色接續互動）" }] });
+          }
+          const body = { systemInstruction: { parts: [{ text: sysPrompt }] }, contents, generationConfig: buildGeminiGenConfig(model, p.maxTokens, p.temperature) };
+          if (p.safetyLevel === "unrestricted" || p.safetyLevel === "relaxed") {
+            body.safetySettings = [
+              { category: "HARM_CATEGORY_HARASSMENT", threshold: "BLOCK_NONE" },
+              { category: "HARM_CATEGORY_HATE_SPEECH", threshold: "BLOCK_NONE" },
+              { category: "HARM_CATEGORY_SEXUALLY_EXPLICIT", threshold: "BLOCK_NONE" },
+              { category: "HARM_CATEGORY_DANGEROUS_CONTENT", threshold: "BLOCK_NONE" }
+            ];
+          }
+          res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:streamGenerateContent?alt=sse&key=${encodeURIComponent(apiKey)}`, {
+            method: "POST", signal: currentAbort.signal, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body)
+          });
+        }
+
+        if (!res.ok) { const ej = await res.json().catch(() => ({})); throw new Error(ej?.error?.message || `連線失敗 (${res.status})`); }
+        const reader = res.body.getReader(), decoder = new TextDecoder();
+        let sseBuf = "", fullText = "";
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          gotFirstByte = true;
+          sseBuf += decoder.decode(value, { stream: true });
+          const lines = sseBuf.split("\n"); sseBuf = lines.pop() || "";
+          for (const ln of lines) {
+            const tr = ln.trim();
+            if (!tr.startsWith("data:")) continue;
+            const pl = tr.slice(5).trim();
+            if (!pl || pl === "[DONE]") continue;
+            try {
+              const obj = JSON.parse(pl);
+              const delta = prov === "groq" ? (obj?.choices?.[0]?.delta?.content || "") : (obj?.candidates?.[0]?.content?.parts?.filter((pt) => !pt.thought).map((pt) => pt.text || "").join("") || "");
+              if (delta) { fullText += delta; onUpdate(fullText); }
+            } catch {}
+          }
+        }
+        return fullText;
+      } finally { clearTimeout(timeoutId); }
+    }
+
+    async function autoGenerateCharacterProfile() {
+      const c = editingChar();
+      const hint = prompt(`請輸入想讓「${c.name || "這個角色"}」成為什麼樣的人？（留空則完全隨機生成）`, `${c.name ? c.name + "，" : ""}${c.relation || "性格鮮明的朋友"}`);
+      if (hint === null) return;
+
+      const btn = $("autoGenCharBtn");
+      const orig = btn.textContent; btn.textContent = "⏳ 生成中..."; btn.disabled = true;
+
+      try {
+        const prov = state.provider || "gemini";
+        const model = (state.model || (prov === "groq" ? "openai/gpt-oss-20b" : "gemini-3.5-flash-lite")).trim();
+        const promptText = `請根據提示「${hint || "隨機日常角色"}」設計一個台灣日常人際模擬角色設定，嚴格輸出 JSON 物件（不要多餘說明）：\n{"name":"姓名","relation":"關係","personality":"性格描述(40字內)","catchphrase":"口頭禪","userCallsign":"對使用者稱呼","background":"背景故事(50字內)","gender":"女或男","intimacy":3,"livelyLevel":3}`;
+
+        let raw = "";
+        if (prov === "groq") {
+          const gKey = (state.groqKey || "").trim();
+          if (!gKey) throw new Error("請先在「⚡ AI」填入 Groq API Key");
+          const r = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+            method: "POST", headers: { "Content-Type": "application/json", "Authorization": `Bearer ${gKey}` },
+            body: JSON.stringify({ model, messages: [{ role: "user", content: promptText }], max_tokens: 500 })
+          });
+          const d = await r.json(); if (!r.ok) throw new Error(d?.error?.message || "生成失敗");
+          raw = d?.choices?.[0]?.message?.content || "";
+        } else {
+          const apiKey = (state.apiKey || "").trim();
+          if (!apiKey) throw new Error("請先在「⚡ AI」填入 Gemini API Key");
+          const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+            method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: promptText }] }], generationConfig: buildGeminiGenConfig(model, 300, 0.9) })
+          });
+          const d = await r.json(); if (!r.ok) throw new Error(d?.error?.message || "生成失敗");
+          raw = d?.candidates?.[0]?.content?.parts?.map((p) => p.text || "").join("") || "";
+        }
+
+        const obj = JSON.parse(raw.replace(/^```json\s*|^```\s*|```$/gi, "").trim());
+        if (obj.name) c.name = obj.name;
+        if (obj.relation) c.relation = obj.relation;
+        if (obj.personality) c.personality = obj.personality;
+        if (obj.catchphrase !== undefined) c.catchphrase = obj.catchphrase;
+        if (obj.userCallsign) c.userCallsign = obj.userCallsign;
+        if (obj.background) c.background = obj.background;
+        if (obj.intimacy) c.intimacy = Math.min(5, Math.max(1, Number(obj.intimacy)));
+        if (obj.livelyLevel) c.livelyLevel = Math.min(5, Math.max(1, Number(obj.livelyLevel)));
+        if (obj.gender) c.voice.persona = /男/.test(obj.gender) ? "Umbriel" : "Vindemiatrix";
+        saveState(); renderAll();
+      } catch (e) {
+        alert("自動生成失敗：" + e.message);
+      } finally {
+        btn.textContent = orig; btn.disabled = false;
+      }
+    }
+
+    async function sendOrContinue(text = "", isContinue = false) {
+      if (isSending) return;
+      const t = text.trim();
+      if (!isContinue && !t) return;
+      if (!isContinue) { state.chatHistory.push({ role: "user", text: t }); $("userInput").value = ""; saveState(); renderMessages(); }
+
+      isSending = true; $("sendBtn").style.display = "none"; $("stopBtn").style.display = "inline-block";
+      const streamBox = $("streamingArea");
+      streamBox.innerHTML = `<div class="msg-row ai"><div class="msg ai" style="opacity:0.7;">⚡ 連線極速生成中...</div></div>`;
+      $("stageArea").scrollTop = $("stageArea").scrollHeight;
+
+      const targetId = $("speakerTargetSelect").value || "auto";
+      let latestRaw = "";
+
+      try {
+        latestRaw = await streamAIResponse(targetId, isContinue, (raw) => {
+          const parsed = parseStreamWithDirectives(raw, targetId);
+          streamBox.innerHTML = "";
+          parsed.forEach((m) => streamBox.appendChild(buildBubbleRow(m, -1, true)));
+          $("stageArea").scrollTop = $("stageArea").scrollHeight;
+        });
+      } catch (err) {
+        if (err === "TIMEOUT" || currentAbort?.signal?.reason === "TIMEOUT") alert("連線超過 15 秒無回應，已自動解除鎖定！");
+        else if (err?.name !== "AbortError") alert(err?.message || "發生錯誤");
+      } finally {
+        streamBox.innerHTML = "";
+        if (latestRaw.trim()) {
+          const notices = applyDirectivesFromText(latestRaw);
+          notices.forEach((n) => state.chatHistory.push({ role: "system", text: n }));
+          const finalMsgs = parseStreamWithDirectives(latestRaw, targetId).map((m) => {
+            if (!m.charId) {
+              const found = Object.values(state.characters).find((c) => c.name === m.speakerName);
+              if (found) m.charId = found.id;
+            }
+            return m;
+          });
+          finalMsgs.forEach((m) => state.chatHistory.push(m));
+          saveState();
+          renderAll();
+          const toSpeak = finalMsgs.filter((r) => state.characters[r.charId]?.voice?.autoSpeak);
+          if (toSpeak.length) speakItems(toSpeak);
+        } else {
+          renderMessages();
+        }
+        isSending = false; currentAbort = null;
+        $("sendBtn").style.display = "inline-block"; $("stopBtn").style.display = "none";
+      }
+    }
+
+    // ========== 事件綁定 ==========
+    function bindEvents() {
+      $("openSettingsBtn").onclick = () => openDrawer();
+      $("quickBgBtn").onclick = () => openDrawer("bg");
+      $("sceneBanner").onclick = () => openDrawer("scene");
+      $("closeDrawerBtn").onclick = closeDrawer;
+      $("drawerBackdrop").onclick = closeDrawer;
+      document.querySelectorAll(".tab-btn").forEach((b) => b.onclick = () => switchTab(b.dataset.tab));
+
+      $("quickAmbientBtn").onclick = () => {
+        state.ambient.enabled = !state.ambient.enabled; saveState(); syncAmbientUI();
+        state.ambient.enabled ? AmbientEngine.start() : AmbientEngine.stopAll();
+      };
+      if (state.ambient.enabled) document.addEventListener("pointerdown", () => { if (state.ambient.enabled) AmbientEngine.start(); }, { once: true });
+
+      $("chatForm").onsubmit = (e) => { e.preventDefault(); sendOrContinue($("userInput").value, false); };
+      $("continueBtn").onclick = () => sendOrContinue("", true);
+      $("stopBtn").onclick = () => { if (currentAbort) currentAbort.abort(); };
+
+      $("micBtn").onclick = () => {
+        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SR) return alert("目前瀏覽器不支援語音輸入。");
+        const rec = new SR(); rec.lang = "zh-TW"; $("micBtn").textContent = "🔴";
+        rec.onresult = (e) => { $("userInput").value = e.results[0][0].transcript; sendOrContinue($("userInput").value, false); };
+        rec.onend = () => { $("micBtn").textContent = "🎙️"; }; rec.start();
+      };
+
+      // 角色
+      $("autoGenCharBtn").onclick = autoGenerateCharacterProfile;
+      $("charName").oninput = (e) => { editingChar().name = e.target.value; $("editingName").textContent = e.target.value; saveState(); renderCast(); renderSpeakerSelect(); renderSceneAndActivity(); updateHeader(); };
+      $("charColor").oninput = (e) => { editingChar().color = e.target.value; saveState(); renderCast(); updateHeader(); renderMessages(); };
+      $("charRelation").oninput = (e) => { editingChar().relation = e.target.value; saveState(); updateHeader(); };
+      $("charBackground").oninput = (e) => { editingChar().background = e.target.value; saveState(); };
+      $("avatarUrl").oninput = (e) => { editingChar().avatarUrl = e.target.value; saveState(); updateHeader(); renderMessages(); };
+      $("avatarFile").onchange = async (e) => { const f = e.target.files?.[0]; if (f) { editingChar().avatarUrl = await compressImage(f, 360, 0.8); saveState(); syncCharFields(); updateHeader(); renderMessages(); } };
+
+      $("addCharBtn").onclick = () => {
+        const name = prompt("新角色姓名：", "林小美"); if (!name?.trim()) return;
+        const colors = ["#10b981", "#f59e0b", "#8b5cf6", "#ef4444", "#06b6d4"], id = "char_" + Date.now();
+        state.characters[id] = { id, name: name.trim(), color: colors[Object.keys(state.characters).length % colors.length], relation: "新登場的角色", personality: "個性鮮明自然，會主動接話互動。", catchphrase: "", userCallsign: "你", replyLength: 2, intimacy: 2, livelyLevel: 3, background: "剛加入這個場合的人物。", longMemory: "", avatarUrl: "", voice: { engine: "local", persona: "Leda", style: "台灣日常口語", rate: 1, autoSpeak: false } };
+        state.editingCharId = id; state.activeCharIds.push(id); saveState(); renderAll();
+      };
+      $("delCharBtn").onclick = () => {
+        if (Object.keys(state.characters).length <= 1) return alert("至少保留 1 位角色！");
+        const c = editingChar(); if (!confirm(`確定刪除「${c.name}」？`)) return;
+        delete state.characters[c.id]; state.activeCharIds = state.activeCharIds.filter((i) => i !== c.id);
+        state.scenes.forEach((s) => { if (s.residentIds) s.residentIds = s.residentIds.filter((i) => i !== c.id); });
+        state.editingCharId = Object.keys(state.characters)[0]; if (!state.activeCharIds.length) state.activeCharIds = [state.editingCharId];
+        saveState(); renderAll();
+      };
+
+      $("voiceEngineSelect").onchange = (e) => { editingChar().voice.engine = e.target.value; saveState(); };
+      $("voicePersonaSelect").onchange = (e) => { editingChar().voice.persona = e.target.value; saveState(); };
+      $("voiceStyleInput").oninput = (e) => { editingChar().voice.style = e.target.value; saveState(); };
+      $("rateRange").oninput = (e) => { editingChar().voice.rate = +e.target.value; $("rateVal").textContent = (+e.target.value).toFixed(2); saveState(); };
+      $("autoSpeak").onchange = (e) => { editingChar().voice.autoSpeak = e.target.checked; saveState(); };
+      $("testVoiceBtn").onclick = () => speakItems([{ text: `你好，我是${editingChar().name}，這是我現在的聲音。`, charId: editingChar().id }]);
+
+      $("charPersonality").oninput = (e) => { editingChar().personality = e.target.value; saveState(); };
+      $("charCatchphrase").oninput = (e) => { editingChar().catchphrase = e.target.value; saveState(); };
+      $("userCallsign").oninput = (e) => { editingChar().userCallsign = e.target.value; saveState(); };
+      $("replyLength").oninput = (e) => { editingChar().replyLength = +e.target.value; $("replyLenVal").textContent = ["極短", "中等", "稍長"][e.target.value - 1]; saveState(); };
+      $("intimacy").oninput = (e) => { editingChar().intimacy = +e.target.value; $("intimacyVal").textContent = ["陌生", "普通", "友好", "親密", "極親密"][e.target.value - 1]; saveState(); };
+      $("livelyLevel").oninput = (e) => { editingChar().livelyLevel = +e.target.value; $("livelyVal").textContent = ["安靜", "溫和", "一般", "活潑", "熱情"][e.target.value - 1]; saveState(); };
+      $("longMemory").oninput = (e) => { editingChar().longMemory = e.target.value; saveState(); };
+
+      // 場景
+      $("autoTransitionToggle").onchange = (e) => { state.autoTransition = e.target.checked; saveState(); };
+      $("addActivityBtn").onclick = () => { const n = prompt("新活動名稱：", "散步"); if (!n?.trim()) return; const d = prompt("描述：", "") || ""; state.activities.push({ name: n.trim(), desc: d.trim() }); state.currentActivityIndex = state.activities.length - 1; saveState(); renderSceneAndActivity(); updateHeader(); };
+      $("delActivityBtn").onclick = () => { if (state.activities.length <= 1) return alert("至少保留一個！"); state.activities.splice(state.currentActivityIndex, 1); state.currentActivityIndex = 0; saveState(); renderSceneAndActivity(); updateHeader(); };
+      $("addSceneBtn").onclick = () => { const n = prompt("新場景名稱：", "夜市"); if (!n?.trim()) return; const d = prompt("環境描述：", "") || ""; state.scenes.push({ name: n.trim(), description: d.trim(), residentIds: [] }); state.currentSceneIndex = state.scenes.length - 1; saveState(); renderSceneAndActivity(); updateHeader(); };
+      $("delSceneBtn").onclick = () => { if (state.scenes.length <= 1) return alert("至少保留一個！"); state.scenes.splice(state.currentSceneIndex, 1); state.currentSceneIndex = 0; saveState(); renderSceneAndActivity(); updateHeader(); };
+      $("currentScene").oninput = (e) => { currentScene().description = e.target.value; saveState(); updateHeader(); };
+
+      // 背景音
+      $("ambientToggle").onchange = (e) => { state.ambient.enabled = e.target.checked; saveState(); syncAmbientUI(); state.ambient.enabled ? AmbientEngine.start() : AmbientEngine.stopAll(); };
+      $("ambientVolRange").oninput = (e) => { state.ambient.volume = +e.target.value; $("ambientVolVal").textContent = `${e.target.value}%`; AmbientEngine.setVolume(state.ambient.volume); saveState(); };
+      document.querySelectorAll("#ambientPresetChips .chip").forEach((c) => c.onclick = () => { state.ambient.preset = c.dataset.amb; state.ambient.enabled = true; saveState(); syncAmbientUI(); AmbientEngine.start(); });
+      $("customAudioFile").onchange = async (e) => { const f = e.target.files?.[0]; if (!f) return; await audioDB.save(f); state.ambient.customName = f.name; state.ambient.customUrl = ""; state.ambient.preset = "custom"; state.ambient.enabled = true; saveState(); syncAmbientUI(); AmbientEngine.start(); };
+      $("clearCustomAudioBtn").onclick = async () => { await audioDB.clear(); state.ambient.customName = ""; state.ambient.customUrl = ""; $("customAudioFile").value = ""; if (state.ambient.preset === "custom") { state.ambient.enabled = false; AmbientEngine.stopAll(); } saveState(); syncAmbientUI(); };
+      $("customAudioUrl").onchange = (e) => { state.ambient.customUrl = e.target.value.trim(); if (state.ambient.customUrl) { state.ambient.preset = "custom"; state.ambient.enabled = true; AmbientEngine.start(); } saveState(); syncAmbientUI(); };
+
+      // 外觀
+      document.querySelectorAll("#themeChips .chip").forEach((c) => c.onclick = () => { state.appearance.theme = c.dataset.theme; saveState(); syncAppearanceFields(); });
+      document.querySelectorAll("#bgPresetChips .chip").forEach((c) => c.onclick = () => { state.appearance.chatImg = ""; state.appearance.chatBg = c.dataset.bg; saveState(); syncAppearanceFields(); });
+      $("chatBgUrl").oninput = (e) => { state.appearance.chatImg = e.target.value.trim(); saveState(); syncAppearanceFields(); };
+      $("chatBgFile").onchange = async (e) => { const f = e.target.files?.[0]; if (f) { state.appearance.chatImg = await compressImage(f, 1280, 0.78); saveState(); syncAppearanceFields(); } };
+      $("clearBgBtn").onclick = () => { state.appearance.chatImg = ""; $("chatBgFile").value = ""; saveState(); syncAppearanceFields(); };
+      $("bgBlurRange").oninput = (e) => { state.appearance.blur = +e.target.value; saveState(); syncAppearanceFields(); };
+      $("bgDimRange").oninput = (e) => { state.appearance.dim = +e.target.value; saveState(); syncAppearanceFields(); };
+      $("bubbleAlphaRange").oninput = (e) => { state.appearance.bubbleAlpha = +e.target.value; saveState(); syncAppearanceFields(); };
+
+      // AI 引擎設定
+      document.querySelectorAll("#enginePresetChips .chip").forEach((c) => c.onclick = () => { state.provider = c.dataset.prov; state.model = c.dataset.mod; saveState(); syncAIFields(); });
+      $("providerSelect").onchange = (e) => { state.provider = e.target.value; saveState(); syncAIFields(); };
+      $("modelInput").oninput = (e) => { state.model = e.target.value.trim(); saveState(); updateHeader(); };
+      $("apiKeyInput").oninput = (e) => { state.apiKey = e.target.value.trim(); saveState(); };
+      $("groqKeyInput").oninput = (e) => { state.groqKey = e.target.value.trim(); saveState(); };
+      document.querySelectorAll("#safetyChips .chip").forEach((c) => c.onclick = () => { state.aiParams.safetyLevel = c.dataset.level; saveState(); syncAIFields(); });
+      $("multiModeSelect").onchange = (e) => { state.aiParams.multiMode = e.target.value; saveState(); };
+      $("temperature").oninput = (e) => { state.aiParams.temperature = +e.target.value; $("tempVal").textContent = e.target.value; saveState(); };
+      $("maxTokens").oninput = (e) => { state.aiParams.maxTokens = +e.target.value; $("maxTokenVal").textContent = `${e.target.value}字`; saveState(); };
+      $("divergence").oninput = (e) => { state.aiParams.divergence = +e.target.value; $("divergeVal").textContent = ["保守", "少延伸", "適中", "活躍", "跳脫"][e.target.value - 1]; saveState(); };
+      $("clearChatBtn").onclick = () => { if (confirm("確定清空所有對話紀錄？")) { state.chatHistory = []; saveState(); renderMessages(); } };
+      $("exportBtn").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: "application/json" })); a.download = `theater_backup_${new Date().toISOString().slice(0, 10)}.json`; a.click(); };
+      $("importFile").onchange = (e) => { const f = e.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = () => { try { state = JSON.parse(r.result); saveState(); renderAll(); alert("匯入成功！"); } catch { alert("備份檔格式錯誤"); } }; r.readAsText(f); };
+    }
+
+    bindEvents();
+    renderAll();
+  </script>
+</body>
+</html>
