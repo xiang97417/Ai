@@ -1,0 +1,19 @@
+{
+  "expo": {
+    "name": "沉浸式人際劇場",
+    "slug": "ai-theater",
+    "version": "12.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "scheme": "aitheater",
+    "userInterfaceStyle": "dark",
+    "splash": { "image": "./assets/splash.png", "resizeMode": "contain", "backgroundColor": "#0f172a" },
+    "android": {
+      "package": "com.laotuo.aitheater",
+      "versionCode": 12,
+      "adaptiveIcon": { "foregroundImage": "./assets/adaptive-icon.png", "backgroundColor": "#0f172a" },
+      "permissions": ["RECORD_AUDIO", "CAMERA", "MODIFY_AUDIO_SETTINGS"]
+    },
+    "plugins": [["expo-build-properties", { "android": { "kotlinVersion": "1.9.25", "usesCleartextTraffic": true } }]]
+  }
+}
