@@ -36,10 +36,10 @@ jobs:
         with:
           name: ai-theater-apk
           path: ai-theater.apk
-      - name: Publish release v13
+      - name: Publish release v14
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v13
-          name: 沉浸式人際劇場 v13 APK
+          tag_name: v14
+          name: 沉浸式人際劇場 v14 全融合 APK
           body: 安卓 APK，WebView 載入 https://xiang97417.github.io/Ai/ 永遠最新版。存檔與 API key 存在手機裡。
           files: ai-theater.apk
