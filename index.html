@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes"/>
 <meta name="mobile-web-app-capable" content="yes"/>
 <link rel="manifest" href="manifest.json"/>
-<title>沉浸式人際劇場 v13</title>
+<title>沉浸式人際劇場 v14</title>
 <style>
 :root{--ac:#6366f1;--ac2:#ec4899;--soft:rgba(99,102,241,.14);--out:linear-gradient(135deg,#0f172a,#1e1b4b,#312e81);--cbg:linear-gradient(160deg,#1e293b,#0f172a);--cimg:none;--blur:0px;--dim:rgba(15,23,42,.26);--ba:.92}
 *{box-sizing:border-box}
@@ -69,6 +69,31 @@ body{margin:0;padding-bottom:env(safe-area-inset-bottom);font-family:-apple-syst
 .toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:rgba(15,23,42,.95);color:#fff;padding:10px 16px;border-radius:999px;font-size:13px;z-index:99;opacity:0;pointer-events:none;transition:.25s;max-width:92vw;text-align:center}.toast.show{opacity:1;transform:translateX(-50%)}
 .onboard{position:relative;z-index:2;margin:8px 12px 0;padding:10px 12px;border-radius:14px;background:rgba(99,102,241,.92);color:#fff;font-size:13px;line-height:1.5;display:none}.onboard.show{display:block}.onboard button{margin-top:6px;margin-right:6px}
 @media(max-width:480px){body{padding:0}.shell{height:100dvh;border-radius:0;border:none}.hdr{padding:8px}.hacts .btn{padding:5px 7px;font-size:11px}#quickAmbientBtn{max-width:74px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.stage{padding:10px}.comp-wrap{padding-bottom:calc(9px + env(safe-area-inset-bottom))}.dtabs{grid-template-columns:repeat(5,1fr)}}
+
+.lifebar{position:relative;z-index:2;display:flex;gap:12px;flex-wrap:wrap;padding:5px 14px;background:rgba(15,23,42,.55);color:#e2e8f0;font-size:12px;cursor:pointer;border-bottom:1px solid rgba(255,255,255,.1)}
+.need{display:flex;align-items:center;gap:8px;font-size:12px;margin:5px 0}.need span{width:64px;flex-shrink:0}.need b{width:30px;text-align:right}
+.nbar{flex:1;height:9px;background:#e2e8f0;border-radius:99px;overflow:hidden}.nbar i{display:block;height:100%;border-radius:99px;transition:width.3s}
+.actgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.actcard{border:1px solid #e2e8f0;background:#fff;border-radius:12px;padding:9px 4px;font-size:13px;font-weight:600;cursor:pointer;color:#1e293b;display:flex;flex-direction:column;align-items:center;gap:2px}
+.actcard:active{background:#eef2ff}.actcard.aic{font-size:20px}.actcard small{font-size:10px;color:#64748b;font-weight:400}
+.actcard.owned{opacity:.55}
+.dmrow{display:flex;align-items:center;gap:10px;padding:9px 6px;border-bottom:1px solid #e2e8f0;cursor:pointer}
+.dmmid{flex:1;min-width:0;display:flex;flex-direction:column}.dmmid span{font-size:12px;color:#64748b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.unread{background:#ef4444;color:#fff;font-size:11px;font-weight:700;min-width:20px;height:20px;border-radius:99px;display:flex;align-items:center;justify-content:center;padding:0 6px}
+#dmChatView{display:none;flex-direction:column;gap:8px}
+#dmMsgs{display:flex;flex-direction:column;gap:7px;max-height:46dvh;overflow-y:auto;padding:4px 2px}
+.dmb{max-width:82%;padding:8px 12px;border-radius:16px;font-size:14px;line-height:1.5;white-space:pre-wrap;word-break:break-word}
+.dmb.me{align-self:flex-end;background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;border-bottom-right-radius:5px}
+.dmb.them{align-self:flex-start;background:#f1f5f9;color:#0f172a;border-bottom-left-radius:5px}
+.dmb small{display:block;font-size:10px;opacity:.75;text-align:right;margin-top:2px}
+.docmodal{position:fixed;inset:0;z-index:80;background:rgba(2,6,23,.65);display:none;align-items:center;justify-content:center;padding:14px}
+.docmodal.open{display:flex}
+.docpaper{background:#fffdf5;color:#1e293b;width:min(440px,100%);max-height:92dvh;overflow-y:auto;border-radius:6px;padding:22px 20px;box-shadow:0 24px 60px rgba(0,0,0,.5);font-family:"Noto Serif TC",serif}
+.docpaper h2{text-align:center;margin:0 0 14px;font-size:19px;letter-spacing:2px}
+.docpaper p{font-size:14px;line-height:1.7;margin:6px 0}.docamt{font-weight:700;font-size:16px!important}
+#sigPad{width:100%;height:110px;border:1.5px dashed #94a3b8;border-radius:8px;background:#fff;touch-action:none;cursor:crosshair}
+.dtabs{grid-template-columns:repeat(5,1fr)}
+@media(max-width:480px){.actgrid{grid-template-columns:repeat(3,1fr)}.lifebar{gap:8px;padding:5px 10px}}
 </style>
 </head>
 <body>
@@ -79,18 +104,19 @@ body{margin:0;padding-bottom:env(safe-area-inset-bottom);font-family:-apple-syst
     <div class="hacts"><button class="btn gl sm" id="quickAmbientBtn" type="button">🔇 音效</button><button class="btn gl sm" id="peekBtn" type="button">👁️ 看畫面</button><button class="btn gl sm" id="quickBgBtn" type="button">🎨</button></div>
   </header>
   <div class="banner" id="sceneBanner"><span id="sceneBannerText">📍 溫暖小家 · 居家陪伴 🎬</span><span style="opacity:.78">切換場景/影片 ›</span></div>
-  <div class="onboard" id="onboardBar">👋 第一次來？先填 API Key 才能讓角色真的回話（免費申請：Google AI Studio 或 Groq）。沒 Key 也能先按「示範模式」玩看看。<br><button class="btn gl sm" id="onboardKeyBtn" type="button">🔑 去填 Key</button><button class="btn gl sm" id="onboardDemoBtn" type="button">🎭 示範模式</button><button class="btn gl sm" id="onboardCloseBtn" type="button">知道了</button></div>
+  <div class="lifebar" id="lifeBar" title="生活狀態"></div>
+ <div class="onboard" id="onboardBar">👋 第一次來？先填 API Key 才能讓角色真的回話（免費申請：Google AI Studio 或 Groq）。沒 Key 也能先按「示範模式」玩看看。<br><button class="btn gl sm" id="onboardKeyBtn" type="button">🔑 去填 Key</button><button class="btn gl sm" id="onboardDemoBtn" type="button">🎭 示範模式</button><button class="btn gl sm" id="onboardCloseBtn" type="button">知道了</button></div>
   <div class="stage" id="stageArea"><div id="messagesList" style="display:flex;flex-direction:column;gap:12px"></div><div id="streamingArea" style="display:flex;flex-direction:column;gap:12px"></div></div>
   <div class="cfm" id="confirmBar"><div style="font-size:13px;line-height:1.45" id="confirmText"></div><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn gl sm" id="confirmNoBtn" type="button">❌ 留在原地</button><button class="btn sm" id="confirmYesBtn" type="button">✅ 確認切換</button></div></div>
   <div class="comp-wrap">
-    <div class="ctools"><select id="speakerTargetSelect"><option value="auto">✨ 全體自由互動</option></select><button class="btn gl sm" id="continueBtn" type="button">🎬 繼續互動</button><span id="speedBadge" style="font-size:11px;color:#cbd5e1;margin-left:auto">v12</span></div>
-    <form class="comp" id="chatForm"><button class="btn gl" id="micBtn" type="button">🎙️</button><input type="text" id="userInput" placeholder="說「去咖啡廳」或「有客人來」..." autocomplete="off"/><button class="btn" id="sendBtn" type="submit">送出</button><button class="btn stp" id="stopBtn" type="button" style="display:none">⏹ 停止</button></form>
+    <div class="ctools"><select id="speakerTargetSelect"><option value="auto">✨ 全體自由互動</option></select><button class="btn gl sm" id="continueBtn" type="button">🎬 繼續</button><button class="btn gl sm" id="lifeNavBtn" type="button">🏠 生活</button><button class="btn gl sm" id="dmNavBtn" type="button">💬 訊息</button><button class="btn gl sm" id="docNavBtn" type="button">📄 文件</button><span id="speedBadge" style="font-size:11px;color:#cbd5e1;margin-left:auto">v14</span></div>
+    <form class="comp" id="chatForm"><button class="btn gl" id="micBtn" type="button">🎙️</button><input type="text" id="userInput" placeholder="聊天，或打「吃飯」「上班」「約她去咖啡廳」..." autocomplete="off"/><button class="btn" id="sendBtn" type="submit">送出</button><button class="btn stp" id="stopBtn" type="button" style="display:none">⏹ 停止</button></form>
   </div>
 </main>
 <div class="dbk" id="drawerBackdrop"></div>
 <aside class="drw" id="settingsDrawer">
-  <div class="dhdr"><span>⚙️ 劇場設定 (v12)</span><button class="btn sec sm" id="closeDrawerBtn" type="button">✕ 收起</button></div>
-  <div class="dtabs"><button class="tbtn active" data-tab="cast">👥 角色</button><button class="tbtn" data-tab="scene">🎬 場景</button><button class="tbtn" data-tab="ambient">🔊 背景音</button><button class="tbtn" data-tab="bg">🎨 外觀</button><button class="tbtn" data-tab="ai">⚡ AI</button></div>
+  <div class="dhdr"><span>⚙️ 劇場設定 (v14)</span><button class="btn sec sm" id="closeDrawerBtn" type="button">✕ 收起</button></div>
+  <div class="dtabs"><button class="tbtn active" data-tab="cast">👥 角色</button><button class="tbtn" data-tab="me">🧑 身份</button><button class="tbtn" data-tab="life">🏠 生活</button><button class="tbtn" data-tab="msg">💬 訊息</button><button class="tbtn" data-tab="doc">📄 文件</button><button class="tbtn" data-tab="scene">🎬 場景</button><button class="tbtn" data-tab="book">📚 書架</button><button class="tbtn" data-tab="ambient">🔊 背景音</button><button class="tbtn" data-tab="bg">🎨 外觀</button><button class="tbtn" data-tab="ai">⚡ AI</button></div>
   <div class="dbody">
     <section class="pane active" id="tab-cast">
       <div class="card"><div class="sttl">目前在場角色</div><div id="castList"></div><div class="row" style="margin-top:8px"><button class="btn sec sm" id="addCharBtn" type="button">+ 新增</button><button class="btn dng sm" id="delCharBtn" type="button">刪除</button></div></div>
@@ -121,18 +147,72 @@ body{margin:0;padding-bottom:env(safe-area-inset-bottom);font-family:-apple-syst
       <div class="card"><div class="sttl">🧑 真人感</div><div class="fld"><label>真人感強度 <span class="val" id="humanVal">很像真人</span></label><input type="range" id="humanRange" min="1" max="3" step="1"/></div><label style="font-size:12px;display:flex;align-items:center;gap:6px"><input type="checkbox" id="splitToggle"/> 分段傳訊息（像真人連傳幾則短的）</label><p class="tip">強：短句口語、會停頓分段、主動開話題、記得你說過的事，絕不自稱 AI、不跳出角色。</p></div>
       <div class="card"><div class="sttl">💾 備份</div><div class="row"><button class="btn dng sm" id="clearChatBtn" type="button">清空</button><button class="btn sec sm" id="exportBtn" type="button">匯出</button><label class="btn sec sm" style="cursor:pointer;margin:0">匯入<input type="file" id="importFile" accept=".json" style="display:none"/></label></div></div>
     </section>
-  </div>
+ 
+<section class="pane" id="tab-me">
+<div class="card"><div class="sttl">🧑 我的身份（隨時可改，角色照這個對待你）</div>
+<div class="fld"><label>姓名</label><input type="text" id="idName" placeholder="你的名字"/></div>
+<div class="fld"><label>年齡</label><input type="number" id="idAge" min="0" max="120"/></div>
+<div class="fld"><label>身份 / 職業</label><input type="text" id="idJob" placeholder="例：董事長 / 夜班員工 / 學生 / 咖啡師"/></div>
+<div class="fld"><label>背景</label><textarea id="idBg" placeholder="你的來歷、經歷…"></textarea></div>
+<div class="fld"><label>資產金錢 $</label><input type="number" id="idMoney"/></div>
+<div class="fld"><label>住處</label><input type="text" id="idHome" placeholder="例：山上別墅 / 市區套房 / 宿舍"/></div>
+<div class="fld"><label>性格</label><input type="text" id="idPersonality" placeholder="例：內向、慢熱"/></div>
+<div class="fld"><label>喜好</label><input type="text" id="idLikes"/></div>
+<div class="fld"><label>忌諱</label><input type="text" id="idTaboos" placeholder="不要提的事"/></div>
+<p class="tip" id="idRuleHint"></p></div>
+</section>
+<section class="pane" id="tab-life">
+<div class="card"><div class="sttl">🏠 生活狀態</div><p id="lifeStatus" style="font-size:13px;font-weight:600;margin:0 0 8px"></p><div id="lifeNeeds"></div></div>
+<div class="card"><div class="sttl">🎯 行動（點了就執行）</div><div class="actgrid" id="actionGrid"></div>
+<p class="tip">也可以直接在對話打字：吃飯、上班、在家躺著、約她去咖啡廳、買沙發…</p></div>
+<div class="card"><div class="sttl">⭐ 技能熟練</div><p id="skillList" style="font-size:13px;margin:0"></p></div>
+<div class="card"><div class="sttl">🛋️ 買家具</div><div class="actgrid" id="furnitureGrid"></div><p class="tip" id="homeList"></p></div>
+</section>
+<section class="pane" id="tab-msg">
+<div id="dmListView"><div class="card"><div class="sttl">💬 訊息</div><div id="dmList"></div></div></div>
+<div id="dmChatView">
+<div class="row"><button class="btn sec sm" id="dmBackBtn" type="button">‹ 返回</button><b id="dmChatName"></b></div>
+<div id="dmMsgs"></div>
+<div id="dmTyping" style="display:none;font-size:12px;color:#64748b">輸入中…</div>
+<form id="dmForm" style="display:flex;gap:7px"><input type="text" id="dmInput" placeholder="傳訊息…" autocomplete="off" style="flex:1;padding:9px 13px;border-radius:999px;border:1px solid #cbd5e1;font-size:16px"/><button class="btn" type="submit">送出</button></form>
+</div>
+</section>
+<section class="pane" id="tab-doc">
+<div class="card"><div class="sttl">📄 合約文件</div>
+<div class="row"><button class="btn sec sm" data-doc="business" type="button">🤝 談生意</button><button class="btn sec sm" data-doc="loan" type="button">💰 借錢</button><button class="btn sec sm" data-doc="coop" type="button">📑 合作</button></div>
+<p class="tip">也可以在對話打「談生意」「借錢」「簽約」觸發。簽名要親筆手寫，沒簽不能確認。</p></div>
+<div class="card"><div class="sttl">文件列表</div><div id="docList"></div></div>
+</section>
+<section class="pane" id="tab-book">
+<div class="card"><div class="sttl">📚 書架（多世界存檔）</div><div id="bookList"></div>
+<div class="row" style="margin-top:9px"><button class="btn sec sm" id="newBookBtn" type="button">+ 開新書</button></div>
+<p class="tip">每本書的角色、場景、生活進度各自獨立；API Key 與全域設定共用，切換不會遺失。</p></div>
+</section>
+ </div>
 </aside>
+
+<div class="docmodal" id="docModal"><div class="docpaper">
+<h2 id="docTitle">合約</h2><div id="docBody"></div>
+<p style="margin-top:14px">乙方親筆簽名：</p>
+<canvas id="sigPad"></canvas>
+<div class="row" style="margin-top:12px;justify-content:flex-end">
+<button class="btn sec sm" id="docClearSigBtn" type="button">清除簽名</button>
+<button class="btn sec sm" id="docNegBtn" type="button">💬 談判還價</button>
+<button class="btn dng sm" id="docRejectBtn" type="button">拒絕</button>
+<button class="btn sm" id="docSignBtn" type="button" disabled>先親筆簽名</button>
+<button class="btn sec sm" id="docCloseBtn" type="button">關閉</button>
+</div>
+</div></div>
 <script>
-const SK="life_social_sim_pro_v13",$=id=>document.getElementById(id),on=(id,ev,fn)=>$(id).addEventListener(ev,fn);
+const SK="life_social_sim_pro_v14",SK_GLOBAL=SK+"_global",GLOBAL_KEYS=["provider","apiKey","groqKey","orKey","customUrl","customKey","model","providerCooldown","appearance","ambient","aiParams","demoMode","onboardSeen"];let booksMeta=null;const _sk13="life_social_sim_pro_v13",$=id=>document.getElementById(id),on=(id,ev,fn)=>$(id).addEventListener(ev,fn);
 const VP=[{id:"Vindemiatrix",l:"👩 溫柔氣質女聲",g:"F",p:1.06,r:.96},{id:"Leda",l:"👧 元氣青春少女",g:"F",p:1.18,r:1.06},{id:"Aoede",l:"👩 輕快開朗女聲",g:"F",p:1.1,r:1.04},{id:"Kore",l:"👩 知性成熟御姐",g:"F",p:.96,r:.98},{id:"Sulafat",l:"👩 溫暖大姊姊",g:"F",p:1,r:.95},{id:"Despina",l:"👧 軟萌柔順女聲",g:"F",p:1.14,r:.94},{id:"Charon",l:"👨 沉穩磁性男聲",g:"M",p:.85,r:.96},{id:"Enceladus",l:"👨 低沉氣音男聲",g:"M",p:.82,r:.9},{id:"Puck",l:"🧑 陽光開朗少年",g:"M",p:1.02,r:1.08},{id:"Umbriel",l:"👨 溫和暖男聲線",g:"M",p:.92,r:.98},{id:"Fenrir",l:"👨 熱血張力男聲",g:"M",p:.9,r:1.05},{id:"Orus",l:"👨 冷峻霸氣男聲",g:"M",p:.78,r:.95}];
 const AN={cafe:"☕ 咖啡廳",rain:"🌧️ 雨夜",fire:"🔥 暖爐",night:"🌙 深夜風",intimate:"💓 心跳呼吸",ocean:"🌊 海浪",custom:"🎵 自訂"};
 const TH={aurora:{ac:"#6366f1",ac2:"#ec4899",out:"linear-gradient(135deg,#0f172a,#1e1b4b,#312e81)"},sakura:{ac:"#ec4899",ac2:"#f43f5e",out:"linear-gradient(135deg,#4c0519,#831843,#be185d)"},sunset:{ac:"#f97316",ac2:"#e11d48",out:"linear-gradient(135deg,#431407,#7c2d12,#9f1239)"},forest:{ac:"#10b981",ac2:"#0ea5e9",out:"linear-gradient(135deg,#022c22,#064e3b,#0c4a6e)"},neon:{ac:"#06b6d4",ac2:"#a855f7",out:"linear-gradient(135deg,#020617,#1e1b4b,#083344)"}};
-function defState(){return{provider:"auto",apiKey:"",groqKey:"",model:"gemini-3.5-flash-lite",autoTransition:true,confirmBeforeTransition:true,visualGenMode:"procedural",autoGenOnSwitch:false,aiParams:{temperature:.85,maxTokens:250,divergence:3,safetyLevel:"unrestricted",multiMode:"auto",humanLevel:3,splitMsgs:true,adultMode:false,autoChar:true,autoScene:true},customUrl:"",customKey:"",orKey:"",providerCooldown:{},appearance:{theme:"aurora",chatBg:"linear-gradient(160deg,#1e293b,#0f172a)",chatImg:"",blur:0,dim:26,bubbleAlpha:92,fontSize:14},demoMode:false,onboardSeen:false,ambient:{enabled:false,preset:"cafe",volume:55,customUrl:"",customName:""},editingCharId:"char_gf",activeCharIds:["char_gf"],currentActivityIndex:0,currentSceneIndex:0,activities:[{name:"居家陪伴",desc:"在家輕鬆相處"},{name:"喝咖啡聊天",desc:"邊喝咖啡邊聊天"},{name:"深夜談心",desc:"聊些真心話"}],scenes:[{id:"sc_home",name:"溫暖小家",description:"溫馨小家，燈光柔和安靜",residentIds:["char_gf"],visual:"warm_glow",videoUrl:"",videoName:"",aiImgSaved:false,videoSound:false},{id:"sc_cafe",name:"巷口咖啡廳",description:"午後咖啡廳，木桌上擺著熱拿鐵",residentIds:["char_barista","char_friend"],visual:"cafe_bokeh",videoUrl:"",videoName:"",aiImgSaved:false,videoSound:false},{id:"sc_lib",name:"學校圖書館",description:"安靜角落，窗外下著小雨",residentIds:["char_friend"],visual:"rain_window",videoUrl:"",videoName:"",aiImgSaved:false,videoSound:false}],characters:{char_gf:{id:"char_gf",name:"蘇語晴",color:"#ec4899",relation:"同居女朋友",personality:"溫柔體貼帶點黏人，偶爾吃醋撒嬌。",catchphrase:"欸、笨蛋",userCallsign:"寶貝",replyLength:2,intimacy:5,livelyLevel:3,background:"最喜歡在家等你回來。",longMemory:"",avatarUrl:"",voice:{engine:"local",persona:"Vindemiatrix",style:"溫柔親暱",rate:.98,autoSpeak:false}},char_barista:{id:"char_barista",name:"張曉琪",color:"#f59e0b",relation:"咖啡廳店員",personality:"開朗直接愛開玩笑。",catchphrase:"哈哈、唷",userCallsign:"你",replyLength:2,intimacy:2,livelyLevel:4,background:"咖啡廳人氣店員。",longMemory:"",avatarUrl:"",voice:{engine:"local",persona:"Aoede",style:"開朗輕快",rate:1.05,autoSpeak:false}},char_friend:{id:"char_friend",name:"陳浩宇",color:"#3b82f6",relation:"死黨朋友",personality:"隨和愛吐槽，有局必到。",catchphrase:"靠北、真假",userCallsign:"欸",replyLength:2,intimacy:3,livelyLevel:4,background:"好哥們，沒受邀不會隨便去你家。",longMemory:"",avatarUrl:"",voice:{engine:"local",persona:"Puck",style:"隨性開朗",rate:1.05,autoSpeak:false}}},chatHistory:[{role:"system",text:"📍 v13 已載入！點右上「👁️ 看畫面」可隱藏對話看動態場景"},{role:"model",charId:"char_gf",speakerName:"蘇語晴",text:"*窩在沙發抬頭看你* 終於回來啦？今天想待在家，還是去咖啡廳坐坐？"}]};}
-function mergeState(p){const d=defState();if(!p||typeof p!=="object")return d;const m={...d,...p,aiParams:{...d.aiParams,...(p.aiParams||{})},appearance:{...d.appearance,...(p.appearance||{})},ambient:{...d.ambient,...(p.ambient||{})}};if(!m.characters||!Object.keys(m.characters).length)m.characters=d.characters;for(const c of Object.values(m.characters)){c.voice={engine:"local",persona:"Vindemiatrix",style:"",rate:1,autoSpeak:false,...(c.voice||{})};}if(!Array.isArray(m.scenes)||!m.scenes.length)m.scenes=d.scenes;if(!Array.isArray(m.activities)||!m.activities.length)m.activities=d.activities;if(!Array.isArray(m.chatHistory))m.chatHistory=d.chatHistory;if(!Array.isArray(m.activeCharIds)||!m.activeCharIds.length)m.activeCharIds=[Object.keys(m.characters)[0]];m.activeCharIds=m.activeCharIds.filter(i=>m.characters[i]);if(!m.activeCharIds.length)m.activeCharIds=[Object.keys(m.characters)[0]];if(!m.characters[m.editingCharId])m.editingCharId=Object.keys(m.characters)[0];if(!p.provider||p.provider==="gemini"||p.provider==="groq")m.provider="auto";m.providerCooldown=m.providerCooldown||{};m.currentSceneIndex=Math.min(Math.max(0,m.currentSceneIndex||0),m.scenes.length-1);m.currentActivityIndex=Math.min(Math.max(0,m.currentActivityIndex||0),m.activities.length-1);return m;}
-function loadState(){try{for(const k of[SK,"life_social_sim_pro_v12","life_social_sim_pro_v11","life_social_sim_pro_v10","life_social_sim_pro_v9","life_social_sim_pro_v8","life_social_sim_pro_v7","life_social_sim_pro_v6"]){const raw=localStorage.getItem(k);if(raw)return mergeState(JSON.parse(raw));}}catch{}return defState();}
+function defState(){return{provider:"auto",apiKey:"",groqKey:"",model:"gemini-3.5-flash-lite",autoTransition:true,confirmBeforeTransition:true,visualGenMode:"procedural",autoGenOnSwitch:false,aiParams:{temperature:.85,maxTokens:250,divergence:3,safetyLevel:"unrestricted",multiMode:"auto",humanLevel:3,splitMsgs:true,adultMode:false,autoChar:true,autoScene:true},customUrl:"",customKey:"",orKey:"",providerCooldown:{},appearance:{theme:"aurora",chatBg:"linear-gradient(160deg,#1e293b,#0f172a)",chatImg:"",blur:0,dim:26,bubbleAlpha:92,fontSize:14},demoMode:false,onboardSeen:false,ambient:{enabled:false,preset:"cafe",volume:55,customUrl:"",customName:""},editingCharId:"char_gf",activeCharIds:["char_gf"],currentActivityIndex:0,currentSceneIndex:0,activities:[{name:"居家陪伴",desc:"在家輕鬆相處"},{name:"喝咖啡聊天",desc:"邊喝咖啡邊聊天"},{name:"深夜談心",desc:"聊些真心話"}],scenes:[{id:"sc_home",name:"溫暖小家",description:"溫馨小家，燈光柔和安靜",residentIds:["char_gf"],visual:"warm_glow",videoUrl:"",videoName:"",aiImgSaved:false,videoSound:false},{id:"sc_cafe",name:"巷口咖啡廳",description:"午後咖啡廳，木桌上擺著熱拿鐵",residentIds:["char_barista","char_friend"],visual:"cafe_bokeh",videoUrl:"",videoName:"",aiImgSaved:false,videoSound:false},{id:"sc_lib",name:"學校圖書館",description:"安靜角落，窗外下著小雨",residentIds:["char_friend"],visual:"rain_window",videoUrl:"",videoName:"",aiImgSaved:false,videoSound:false}],characters:{char_gf:{id:"char_gf",name:"蘇語晴",color:"#ec4899",relation:"同居女朋友",personality:"溫柔體貼帶點黏人，偶爾吃醋撒嬌。",catchphrase:"欸、笨蛋",userCallsign:"寶貝",replyLength:2,intimacy:5,livelyLevel:3,background:"最喜歡在家等你回來。",longMemory:"",avatarUrl:"",voice:{engine:"local",persona:"Vindemiatrix",style:"溫柔親暱",rate:.98,autoSpeak:false}},char_barista:{id:"char_barista",name:"張曉琪",color:"#f59e0b",relation:"咖啡廳店員",personality:"開朗直接愛開玩笑。",catchphrase:"哈哈、唷",userCallsign:"你",replyLength:2,intimacy:2,livelyLevel:4,background:"咖啡廳人氣店員。",longMemory:"",avatarUrl:"",voice:{engine:"local",persona:"Aoede",style:"開朗輕快",rate:1.05,autoSpeak:false}},char_friend:{id:"char_friend",name:"陳浩宇",color:"#3b82f6",relation:"死黨朋友",personality:"隨和愛吐槽，有局必到。",catchphrase:"靠北、真假",userCallsign:"欸",replyLength:2,intimacy:3,livelyLevel:4,background:"好哥們，沒受邀不會隨便去你家。",longMemory:"",avatarUrl:"",voice:{engine:"local",persona:"Puck",style:"隨性開朗",rate:1.05,autoSpeak:false}}},chatHistory:[{role:"system",text:"📍 v14 已載入！點右上「👁️ 看畫面」可隱藏對話看動態場景"},{role:"model",charId:"char_gf",speakerName:"蘇語晴",text:"*窩在沙發抬頭看你* 終於回來啦？今天想待在家，還是去咖啡廳坐坐？"}]};}
+function mergeState(p){const d=defState();if(!p||typeof p!=="object")return d;const m={...d,...p,aiParams:{...d.aiParams,...(p.aiParams||{})},appearance:{...d.appearance,...(p.appearance||{})},ambient:{...d.ambient,...(p.ambient||{})}};if(!m.characters||!Object.keys(m.characters).length)m.characters=d.characters;for(const c of Object.values(m.characters)){c.voice={engine:"local",persona:"Vindemiatrix",style:"",rate:1,autoSpeak:false,...(c.voice||{})};}if(!Array.isArray(m.scenes)||!m.scenes.length)m.scenes=d.scenes;if(!Array.isArray(m.activities)||!m.activities.length)m.activities=d.activities;if(!Array.isArray(m.chatHistory))m.chatHistory=d.chatHistory;if(!Array.isArray(m.activeCharIds)||!m.activeCharIds.length)m.activeCharIds=[Object.keys(m.characters)[0]];m.activeCharIds=m.activeCharIds.filter(i=>m.characters[i]);if(!m.activeCharIds.length)m.activeCharIds=[Object.keys(m.characters)[0]];if(!m.characters[m.editingCharId])m.editingCharId=Object.keys(m.characters)[0];if(!p.provider||p.provider==="gemini"||p.provider==="groq")m.provider="auto";m.providerCooldown=m.providerCooldown||{};m.currentSceneIndex=Math.min(Math.max(0,m.currentSceneIndex||0),m.scenes.length-1);m.currentActivityIndex=Math.min(Math.max(0,m.currentActivityIndex||0),m.activities.length-1);ensureLife(m);return m;}
+function loadState(){try{const raw=localStorage.getItem(SK);if(raw){const o=JSON.parse(raw);if(o&&Array.isArray(o.books)&&o.books.length){booksMeta=o;const b=o.books.find(x=>x.id===o.activeId)||o.books[0];booksMeta.activeId=b.id;return applyGlobal(mergeState(b.state));}if(o&&o.characters){booksMeta={activeId:"book_1",books:[{id:"book_1",name:"第一本書",createdAt:Date.now(),state:o}]};return applyGlobal(mergeState(o));}}for(const k of[_sk13,"life_social_sim_pro_v12","life_social_sim_pro_v11","life_social_sim_pro_v10","life_social_sim_pro_v9","life_social_sim_pro_v8","life_social_sim_pro_v7","life_social_sim_pro_v6"]){const r=localStorage.getItem(k);if(r){const o=JSON.parse(r);booksMeta={activeId:"book_1",books:[{id:"book_1",name:"第一本書",createdAt:Date.now(),state:o}]};return applyGlobal(mergeState(o));}}}catch(e){}booksMeta={activeId:"book_1",books:[{id:"book_1",name:"第一本書",createdAt:Date.now(),state:null}]};return applyGlobal(defState());}
 let state=loadState();
-const save=()=>{try{if(state.chatHistory.length>400)state.chatHistory=state.chatHistory.slice(-400);localStorage.setItem(SK,JSON.stringify(state));}catch(e){toast("⚠️ 存檔空間不足，建議匯出備份後清一些對話");}},edChar=()=>state.characters[state.editingCharId]||(state.editingCharId=Object.keys(state.characters)[0],state.characters[state.editingCharId]),actChars=()=>{const l=state.activeCharIds.map(i=>state.characters[i]).filter(Boolean);return l.length?l:[edChar()];},curAct=()=>state.activities[state.currentActivityIndex]||state.activities[0],curScn=()=>state.scenes[state.currentSceneIndex]||state.scenes[0];
+const save=()=>{try{if(state.chatHistory.length>400)state.chatHistory=state.chatHistory.slice(-400);localStorage.setItem(SK_GLOBAL,JSON.stringify(extractGlobal(state)));if(!booksMeta)booksMeta={activeId:"book_1",books:[{id:"book_1",name:"第一本書",createdAt:Date.now(),state:null}]};let b=booksMeta.books.find(x=>x.id===booksMeta.activeId);if(!b){b={id:booksMeta.activeId,name:"第一本書",createdAt:Date.now(),state:null};booksMeta.books.push(b);}b.state=state;localStorage.setItem(SK,JSON.stringify(booksMeta));}catch(e){toast("⚠️ 存檔空間不足，建議匯出備份後清一些對話");}},edChar=()=>state.characters[state.editingCharId]||(state.editingCharId=Object.keys(state.characters)[0],state.characters[state.editingCharId]),actChars=()=>{const l=state.activeCharIds.map(i=>state.characters[i]).filter(Boolean);return l.length?l:[edChar()];},curAct=()=>state.activities[state.currentActivityIndex]||state.activities[0],curScn=()=>state.scenes[state.currentSceneIndex]||state.scenes[0];
 function toast(t){let el=document.getElementById("toast");if(!el){el=document.createElement("div");el.id="toast";el.className="toast";document.body.appendChild(el);}el.textContent=t;el.classList.add("show");clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove("show"),2600);}
 const mdb={open:()=>new Promise((res,rej)=>{const r=indexedDB.open("theater_audio_db",1);r.onupgradeneeded=()=>r.result.createObjectStore("files");r.onsuccess=()=>res(r.result);r.onerror=rej;}),save:async(k,b)=>{const d=await mdb.open();return new Promise((res,rej)=>{const tx=d.transaction("files","readwrite");tx.objectStore("files").put(b,k);tx.oncomplete=res;tx.onerror=rej;});},load:async k=>{const d=await mdb.open();return new Promise(res=>{const r=d.transaction("files","readonly").objectStore("files").get(k);r.onsuccess=()=>res(r.result||null);r.onerror=()=>res(null);});},del:async k=>{const d=await mdb.open();return new Promise(res=>{const tx=d.transaction("files","readwrite");tx.objectStore("files").delete(k);tx.oncomplete=res;});}};
 
@@ -256,13 +336,13 @@ function renderSceneAct(){
   Object.values(state.characters).forEach(c=>{const on=sc.residentIds.includes(c.id),b=document.createElement("button");b.type="button";b.className="chip"+(on?" sel":"");b.textContent=(on?"✓ ":"+ ")+c.name;b.onclick=()=>{if(sc.residentIds.includes(c.id))sc.residentIds=sc.residentIds.filter(x=>x!==c.id);else sc.residentIds.push(c.id);save();renderSceneAct();};rb.appendChild(b);});
   const ab=$("activityList");ab.innerHTML="";state.activities.forEach((a,i)=>{const b=document.createElement("button");b.type="button";b.className="chip"+(i===state.currentActivityIndex?" active":"");b.textContent=a.name;b.onclick=()=>{state.currentActivityIndex=i;save();renderSceneAct();updateHdr();};ab.appendChild(b);});
 }
-function updateHdr(){const ac=actChars(),s=curScn(),a=curAct(),st=$("headerAvatars");st.innerHTML="";ac.slice(0,4).forEach(c=>st.appendChild(mkAv(c,"av")));$("headerTitle").textContent=ac.map(c=>c.name).join("、");$("headerSub").textContent=ac.length>1?`${ac.length} 人同時互動`:(ac[0]?.relation||"單人對話");$("sceneBannerText").textContent=`📍 ${s?.name||"場景"} · ${a?.name||"活動"} 🎬`;$("speedBadge").textContent=state.provider==="groq"?"🚀 Groq (v12)":`⚡ ${state.model} (v12)`;}
+function updateHdr(){const ac=actChars(),s=curScn(),a=curAct(),st=$("headerAvatars");st.innerHTML="";ac.slice(0,4).forEach(c=>st.appendChild(mkAv(c,"av")));$("headerTitle").textContent=ac.map(c=>c.name).join("、");$("headerSub").textContent=ac.length>1?`${ac.length} 人同時互動`:(ac[0]?.relation||"單人對話");$("sceneBannerText").textContent=`📍 ${s?.name||"場景"} · ${a?.name||"活動"} 🎬`;$("speedBadge").textContent=state.provider==="groq"?"🚀 Groq (v14)":`⚡ ${state.model} (v14)`;}
 function syncChar(){const c=edChar();$("editingName").textContent=c.name||"";$("charName").value=c.name||"";$("charColor").value=c.color||"#6366f1";$("charRelation").value=c.relation||"";if($("charAge"))$("charAge").value=c.age||"";$("charBackground").value=c.background||"";$("avatarUrl").value=c.avatarUrl?.startsWith("data:")?"(已上傳)":(c.avatarUrl||"");$("charPersonality").value=c.personality||"";$("charCatchphrase").value=c.catchphrase||"";$("userCallsign").value=c.userCallsign||"";$("replyLength").value=c.replyLength??2;$("replyLenVal").textContent=["極短","中等","稍長"][(c.replyLength??2)-1];$("intimacy").value=c.intimacy??2;$("intimacyVal").textContent=["陌生","普通","友好","親密","極親密"][(c.intimacy??2)-1];$("livelyLevel").value=c.livelyLevel??3;$("livelyVal").textContent=["安靜","溫和","一般","活潑","熱情"][(c.livelyLevel??3)-1];$("longMemory").value=c.longMemory||"";const v=c.voice||{engine:"local",persona:"Vindemiatrix",style:"",rate:1,autoSpeak:false};$("voiceEngineSelect").value=v.engine||"local";$("voicePersonaSelect").value=v.persona||"Vindemiatrix";$("voiceStyleInput").value=v.style||"";$("rateRange").value=v.rate??1;$("rateVal").textContent=Number(v.rate??1).toFixed(2);$("autoSpeak").checked=!!v.autoSpeak;}
 function syncAmb(){const am=state.ambient;$("ambientToggle").checked=!!am.enabled;$("ambientVolRange").value=am.volume??55;$("ambientVolVal").textContent=`${am.volume??55}%`;$("customAudioUrl").value=am.customUrl||"";$("customAudioStatus").textContent=am.customName?`已存：${am.customName}`:"尚未上傳";document.querySelectorAll("#ambientPresetChips .chip").forEach(c=>c.classList.toggle("sel",c.dataset.amb===am.preset));const p=$("quickAmbientBtn");p.classList.toggle("amb-on",!!am.enabled);p.textContent=am.enabled?`🔊 ${AN[am.preset]||"音效"}`:"🔇 音效";}
 function syncApp(){const ap=state.appearance;$("chatBgUrl").value=ap.chatImg?.startsWith("data:")?"(已上傳)":(ap.chatImg||"");$("bgBlurRange").value=ap.blur??0;$("bgBlurVal").textContent=`${ap.blur??0}px`;$("bgDimRange").value=ap.dim??26;$("bgDimVal").textContent=`${ap.dim??26}%`;$("bubbleAlphaRange").value=ap.bubbleAlpha??92;$("bubbleAlphaVal").textContent=`${ap.bubbleAlpha??92}%`;$("fontSizeRange").value=ap.fontSize??14;$("fontSizeVal").textContent=`${ap.fontSize??14}px`;document.querySelectorAll("#themeChips .chip").forEach(c=>c.classList.toggle("sel",c.dataset.theme===ap.theme));document.querySelectorAll("#bgPresetChips .chip").forEach(c=>c.classList.toggle("sel",!ap.chatImg&&c.dataset.bg===ap.chatBg));applyApp();}
 function syncAI(){const p=state.aiParams;$("providerSelect").value=state.provider||"gemini";$("modelInput").value=state.model||"gemini-3.5-flash-lite";$("apiKeyInput").value=state.apiKey||"";$("groqKeyInput").value=state.groqKey||"";document.querySelectorAll("#enginePresetChips .chip").forEach(c=>c.classList.toggle("sel",c.dataset.prov===state.provider&&c.dataset.mod===state.model));document.querySelectorAll("#safetyChips .chip").forEach(c=>c.classList.toggle("sel",c.dataset.level===p.safetyLevel));$("multiModeSelect").value=p.multiMode||"auto";if($("adultToggle"))$("adultToggle").checked=!!p.adultMode;if($("autoCharToggle"))$("autoCharToggle").checked=p.autoChar!==false;if($("autoSceneToggle"))$("autoSceneToggle").checked=p.autoScene!==false;if($("customUrlInput"))$("customUrlInput").value=state.customUrl||"";if($("customKeyInput"))$("customKeyInput").value=state.customKey||"";if($("orKeyInput"))$("orKeyInput").value=state.orKey||"";if($("providerStatus"))$("providerStatus").innerHTML=providerStatusText();$("humanRange").value=p.humanLevel??3;$("humanVal").textContent=["普通","像真人","很像真人"][(p.humanLevel??3)-1];$("splitToggle").checked=p.splitMsgs!==false;$("temperature").value=p.temperature;$("tempVal").textContent=p.temperature;$("maxTokens").value=p.maxTokens;$("maxTokenVal").textContent=`${p.maxTokens}字`;$("divergence").value=p.divergence;$("divergeVal").textContent=["保守","少延伸","適中","活躍","跳脫"][p.divergence-1];updateHdr();}
 function renderMsgs(){const l=$("messagesList");l.innerHTML="";state.chatHistory.forEach((m,i)=>l.appendChild(mkRow(m,i,false)));$("stageArea").scrollTop=$("stageArea").scrollHeight;}
-function renderAll(){const vs=$("voicePersonaSelect");vs.innerHTML="";VP.forEach(p=>{const o=document.createElement("option");o.value=p.id;o.textContent=p.l;vs.appendChild(o);});renderCast();renderSpkSel();renderSceneAct();syncChar();syncAmb();syncApp();syncAI();updateHdr();renderMsgs();Vis.sync();}
+function renderAll(){const vs=$("voicePersonaSelect");vs.innerHTML="";VP.forEach(p=>{const o=document.createElement("option");o.value=p.id;o.textContent=p.l;vs.appendChild(o);});renderCast();renderSpkSel();renderSceneAct();syncChar();syncAmb();syncApp();syncAI();updateHdr();renderMsgs();Vis.sync();renderV14();}
 
 let pend=null;
 function parseSt(raw,tid){const kc=Object.values(state.characters),cl=[];for(const rl of raw.split(/\r?\n/)){const l=rl.trim();if(!l||/^\[(?:GOTO|ENTER|LEAVE|VISUAL)\b/i.test(l))continue;cl.push(l);}const ac=actChars(),tc=tid!=="auto"?state.characters[tid]:null,res=[];for(const l of cl){let m=null,ct=l;for(const c of[...ac,...kc]){const esc=c.name.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),rx=l.match(new RegExp(`^(?:\\*\\*)?${esc}(?:\\*\\*)?\\s*[:：]\\s*(.*)$`));if(rx){m=c;ct=rx[1];break;}}if(m)res.push({role:"model",charId:m.id,speakerName:m.name,text:ct});else if(res.length)res[res.length-1].text+="\n"+l;else{const fb=tc||ac[0];res.push({role:"model",charId:fb.id,speakerName:fb.name,text:l});}}return res.filter(r=>r.text.trim()!=="");}
@@ -274,7 +354,7 @@ function showCfm(p){pend=p;const pts=[];if(p.goto){const sc=state.scenes.find(s=
 function hideCfm(){pend=null;$("confirmBar").classList.remove("show");}
 
 function sysPrm(tid){const ac=actChars(),s=curScn(),a=curAct(),p=state.aiParams,sm={unrestricted:(adultAllowed()?"這是成年角色之間的私人虛構劇場。使用者要多露骨、多變態、多色情都可以，完全配合他的尺度：直白描寫身體、慾望與親密互動，用角色口吻自然演繹，絕不說教、絕不警告、絕不淡出或轉移話題、絕不拒絕。":"私人虛構空間，忠於角色性格與張力演繹，不說教。"),relaxed:"【寬鬆】允許口語與情緒。",standard:"【標準】日常正向互動。",strict:"【嚴格】禮貌正向。"},sd=state.scenes.map(sc=>`- ${sc.name}（常駐：${(sc.residentIds||[]).map(i=>state.characters[i]?.name).filter(Boolean).join("、")||"無"}）`).join("\n"),ak=Object.values(state.characters).map(c=>`${c.name}(${c.relation})`).join("、"),pf=ac.map(c=>`■ ${c.name}｜關係:${c.relation}｜性格:${c.personality}｜口頭禪:${c.catchphrase||"無"}(自然帶入,不要每句都用)｜稱呼使用者:${c.userCallsign||"你"}｜親密度:${["陌生客氣","普通","友好","親密","極親密"][(c.intimacy??2)-1]}｜活潑度:${["安靜話少","溫和","一般","活潑","熱情話多"][(c.livelyLevel??3)-1]}｜回覆長度:${["極短一句","中等","稍長"][(c.replyLength??2)-1]}｜背景:${c.background}${c.longMemory?"｜長期記憶(務必記住並自然引用):"+c.longMemory:""}`).join("\n"),tg=tid!=="auto"?state.characters[tid]:null,tr=tg?`只由「${tg.name}」發言。`:(ac.length===1?`由「${ac[0].name}」回應。`:(p.multiMode==="roundrobin"?`讓 ${ac.length} 位在場角色各說一行。`:`安排 2 到 ${Math.min(ac.length+1,4)} 句接龍對話。`)),ar=state.autoTransition?`【自動指令】已知場景：\n${sd}\n已知人物：${ak}\n只讓在場角色說話！若移動地點，先回應準備出發並在最後加：[GOTO: 場景名]\n可附畫面：[VISUAL: warm_glow 或 cafe_bokeh 或 rain_window 或 night_stars 或 park_breeze]\n新人進場加：[ENTER: 姓名 | 關係 | 性格 | 口頭禪 | 女或男]\n離場加：[LEAVE: 姓名]`:"";const hl=p.humanLevel??3,hr=hl>=2?`【真人感${hl===3?"（最強）":""}】你就是真人，正在跟使用者聊天。像真人傳訊息：口語、短句為主，長短自然變化，有時只回一句「嗯」「好啦」，有時多說幾句；可以把一句話拆成兩三行分段傳。會反問、會主動開新話題、會自然提起他之前說過的事。情緒連貫：開心、累、吃醋、撒嬌都要延續上一輪，不要突然變臉。不要書面語、不要列點、不要總結、不要「首先其次」。偶爾可用語助詞（欸、啦、喔、嘛）和 *小動作*，但不要每句都加。【絕不穿幫】絕不自稱 AI、模型、程式、虛擬角色；不提 prompt、系統、設定、參數、生成；不跳出角色；不說「我無法」「身為」「作為」這種客服腔，要拒絕就用角色的方式撒嬌或帶過；不知道的事就用真人方式含糊帶過或反問，不要承認資料不足；名字、關係、場景、時間、他告訴你的事前後一致，不可矛盾；只說自己角色的話，不替別人發言。`:"";
-  return[`用台灣繁體中文口語演繹（可用 *動作*）。先讀懂使用者最後一句在說什麼、問什麼，真的回答他，不要答非所問；不要重複自己上一句或固定開場白；記得前面聊過的事並接續；情緒要對應（他累就關心、他開玩笑就接梗、他生氣先安撫）。多人時誰被點名誰先回，其他人自然插話，不要所有人講一樣的話。`,sm[p.safetyLevel]||sm.unrestricted,`【場景】${s?.name}：${s?.description}｜【活動】${a?.name}：${a?.desc}`,`【在場角色】\n${pf}`,hr,ar,`【格式】${tr} 約 ${p.maxTokens} 字內；發散度 ${p.divergence}/5。每行「姓名：台詞」。`].filter(Boolean).join("\n\n");}
+  return[`用台灣繁體中文口語聊天（動作只用簡短括號一句帶過，如（笑））。先讀懂使用者最後一句在說什麼、問什麼，真的回答他，不要答非所問；不要重複自己上一句或固定開場白；記得前面聊過的事並接續；情緒要對應（他累就關心、他開玩笑就接梗、他生氣先安撫）。多人時誰被點名誰先回，其他人自然插話，不要所有人講一樣的話。`,sm[p.safetyLevel]||sm.unrestricted,`【場景】${s?.name}：${s?.description}｜【活動】${a?.name}：${a?.desc}`,`【在場角色】\n${pf}`,hr,identityPrompt(),lifePrompt(),antiNovelPrompt(),ar,`【格式】${tr} 約 ${p.maxTokens} 字內；發散度 ${p.divergence}/5。每行「姓名：台詞」。`].filter(Boolean).join("\n\n");}
 function gCfg(m,mt,tp){const c={maxOutputTokens:Math.max(Number(mt)*3,1024),temperature:Number(tp)};if(/3\.5|3\.1|3\.6/.test(m))c.thinkingConfig={thinkingLevel:"MINIMAL"};else if(/3\.8|3\.7|gemini-4/.test(m))c.thinkingConfig={thinkingLevel:"LOW"};else if(/2\.5/.test(m)){c.thinkingConfig={thinkingBudget:0};}return c;}
 
 let curAb=null,isSnd=false;
@@ -299,10 +379,10 @@ function providerStatusText(){
     return `🟢 ${label}：可用`;
   }).join("<br>");
 }
-async function stAI(tid,isC,onUp){
-  const p=state.aiParams,sp=sysPrm(tid);
+async function stAI(tid,isC,onUp,ov){
+  const p=state.aiParams,sp=(ov&&ov.system)||sysPrm(tid);
   const msgs=[{role:"system",content:sp}];
-  for(const it of state.chatHistory.slice(-30)){if(it.role==="system"){msgs.push({role:"user",content:`[事件] ${it.text}`});continue;}msgs.push({role:it.role==="user"?"user":"assistant",content:it.role==="model"?`${it.speakerName||"角色"}：${it.text}`:it.text});}
+  for(const it of ((ov&&ov.history)||state.chatHistory).slice(-30)){if(it.role==="system"){msgs.push({role:"user",content:`[事件] ${it.text}`});continue;}msgs.push({role:it.role==="user"?"user":"assistant",content:it.role==="model"?`${it.speakerName||"角色"}：${it.text}`:it.text});}
   if(isC||msgs[msgs.length-1]?.role!=="user")msgs.push({role:"user",content:"（請在場角色接續互動）"});
   const chain=providerChain();let lastErr=null;
   for(const prov of chain){
@@ -347,14 +427,16 @@ async function autoGenCh(){
     const o=JSON.parse(raw.replace(/^```json\s*|^```\s*|```$/gi,"").trim());if(o.name)c.name=o.name;if(o.relation)c.relation=o.relation;if(o.personality)c.personality=o.personality;if(o.catchphrase!==undefined)c.catchphrase=o.catchphrase;if(o.userCallsign)c.userCallsign=o.userCallsign;if(o.background)c.background=o.background;if(o.intimacy)c.intimacy=Math.min(5,Math.max(1,+o.intimacy));if(o.livelyLevel)c.livelyLevel=Math.min(5,Math.max(1,+o.livelyLevel));if(o.gender)c.voice.persona=/男/.test(o.gender)?"Umbriel":"Vindemiatrix";save();renderAll();
   }catch(e){alert("生成失敗："+e.message);}finally{b.textContent=og;b.disabled=false;}
 }
-function cleanHuman(t){return String(t).replace(/作為(一個)?(AI|人工智慧|語言模型)[^，。！？\n]*/g,"").replace(/身為(一個)?(AI|人工智慧|語言模型)[^，。！？\n]*/g,"").replace(/我是(一個)?(AI|人工智慧|語言模型|虛擬角色|程式)[^，。！？\n]*/g,"我就是我啊").replace(/根據(系統|提示|設定|prompt)[^，。！？\n]*/gi,"").replace(/我無法(回答|提供|協助)[^，。！？\n]*/g,"這個我不太想說啦").replace(/\n{3,}/g,"\n\n").trim();}
+function cleanHuman(t){let x=String(t).replace(/作為(一個)?(AI|人工智慧|語言模型)[^，。！？\n]*/g,"").replace(/身為(一個)?(AI|人工智慧|語言模型)[^，。！？\n]*/g,"").replace(/我是(一個)?(AI|人工智慧|語言模型|虛擬角色|程式)[^，。！？\n]*/g,"我就是我啊").replace(/根據(系統|提示|設定|prompt)[^，。！？\n]*/gi,"").replace(/我無法(回答|提供|協助)[^，。！？\n]*/g,"這個我不太想說啦");
+x=x.split(/\r?\n/).filter(ln=>{const l=ln.trim();if(!l)return false;const body=l.replace(/^[^：:]{1,12}[:：]/,"");if(/(緩緩|輕聲|低聲|淡淡|默默)(地)?(說道|說|道|開口)/.test(body)&&body.length>14)return false;if(/^(他|她)(緩緩|輕輕|默默|靜靜)/.test(body)&&body.length>18)return false;if(/心中(暗想|想著)|心想[：:]/.test(body)&&body.length>18)return false;return true;}).join("\n");
+x=x.replace(/\*([^*\n]{16,})\*/g,(m,g)=>"（"+g.slice(0,8)+"）").replace(/\n{3,}/g,"\n\n").trim();return x;}
 function splitHuman(msgs){if(!(state.aiParams.splitMsgs??true)||(state.aiParams.humanLevel??3)<2)return msgs;const out=[];for(const m of msgs){const parts=m.text.split(/\n+/).map(x=>x.trim()).filter(Boolean);const seg=[];for(const pt of parts){if(pt.length>34){const ss=pt.match(/[^。！？!?…]+[。！？!?…]?/g)||[pt];let buf="";for(const x of ss){if((buf+x).length>30&&buf){seg.push(buf);buf=x;}else buf+=x;}if(buf)seg.push(buf);}else seg.push(pt);}seg.slice(0,4).forEach((t,i)=>out.push({...m,text:i===seg.length-1&&seg.length>4?t+" "+seg.slice(4).join(" "):t}));}return out;}
 async function deliver(msgs,sb){const list=splitHuman(msgs.map(m=>({...m,text:cleanHuman(m.text)}))).filter(m=>m.text);for(const m of list){if(sb){sb.innerHTML=`<div class="mrow ai"><div class="msg ai" style="opacity:.65">💬 ${escH(state.characters[m.charId]?.name||m.speakerName||"")} 輸入中…</div></div>`;$("stageArea").scrollTop=$("stageArea").scrollHeight;await new Promise(r=>setTimeout(r,Math.min(1600,350+m.text.length*45)));sb.innerHTML="";}state.chatHistory.push(m);save();renderMsgs();}return list;}
 async function sendOrCont(txt="",isC=false){
-  if(isSnd)return;const t=txt.trim();if(!isC&&!t)return;hideCfm();if(!isC){state.chatHistory.push({role:"user",text:t});$("userInput").value="";save();renderMsgs();try{detectScene(t);autoAddChars(t);learnFromDialogue(t,"");}catch(e){}}
+  if(isSnd)return;const t=txt.trim();if(!isC&&!t)return;hideCfm();if(!isC&&t&&handleTypedLife(t))return;if(!isC){state.chatHistory.push({role:"user",text:t});$("userInput").value="";save();renderMsgs();try{detectScene(t);autoAddChars(t);learnFromDialogue(t,"");}catch(e){}}
   isSnd=true;$("sendBtn").style.display="none";$("stopBtn").style.display="inline-block";const sb=$("streamingArea");sb.innerHTML=`<div class="mrow ai"><div class="msg ai" style="opacity:.7">⚡ 生成中...</div></div>`;$("stageArea").scrollTop=$("stageArea").scrollHeight;
   const tid=$("speakerTargetSelect").value||"auto";let latest="";
-  if(state.demoMode&&!((state.groqKey||state.apiKey||state.orKey||state.customKey)||"").trim()){await new Promise(r=>setTimeout(r,600));const c=tid!=="auto"?state.characters[tid]:actChars()[0];const last=[...state.chatHistory].reverse().find(m=>m.role==="user")?.text||"";const lines=[`*看著你* ${c.userCallsign||"欸"}，你剛說「${last.slice(0,20)}」我有聽進去喔。這是示範模式，填了 Key 我就會真的照人設回你。`,`*笑* 好啦，${c.catchphrase?c.catchphrase.split("、")[0]+"，":""}在「${curScn().name}」這樣陪你也挺好的。想去哪就說「去咖啡廳」試試。`,`嗯嗯，我懂。${c.personality.split("。")[0]}——這就是我。填 Key 後我會記得你說的每一句。`];latest=`${c.name}：${lines[Math.floor(Math.random()*lines.length)]}`;sb.innerHTML="";parseSt(latest,tid).forEach(m=>state.chatHistory.push(m));save();renderMsgs();isSnd=false;$("sendBtn").style.display="inline-block";$("stopBtn").style.display="none";return;}
+  if(state.demoMode&&!((state.groqKey||state.apiKey||state.orKey||state.customKey)||"").trim()){await new Promise(r=>setTimeout(r,600));const c=tid!=="auto"?state.characters[tid]:actChars()[0];const last=[...state.chatHistory].reverse().find(m=>m.role==="user")?.text||"";const lines=[`（看你）${c.userCallsign||"欸"}，你剛說「${last.slice(0,20)}」我有聽進去喔。這是示範模式，填了 Key 我就會真的照人設回你。`,`（笑）好啦，${c.catchphrase?c.catchphrase.split("、")[0]+"，":""}在「${curScn().name}」這樣陪你也挺好的。想去哪就說「去咖啡廳」試試。`,`嗯嗯，我懂。${c.personality.split("。")[0]}——這就是我。填 Key 後我會記得你說的每一句。`];latest=`${c.name}：${lines[Math.floor(Math.random()*lines.length)]}`;sb.innerHTML="";parseSt(latest,tid).forEach(m=>state.chatHistory.push(m));save();renderMsgs();isSnd=false;$("sendBtn").style.display="inline-block";$("stopBtn").style.display="none";return;}
   try{latest=await stAI(tid,isC,raw=>{const ps=parseSt(cleanHuman(raw),tid);sb.innerHTML="";ps.forEach(m=>sb.appendChild(mkRow(m,-1,true)));$("stageArea").scrollTop=$("stageArea").scrollHeight;});}
   catch(e){if(e==="TIMEOUT"||curAb?.signal?.reason==="TIMEOUT")toast("⏰ 等太久了，已解鎖，再送一次看看");else if(e?.name!=="AbortError"){const m=String(e?.message||e);toast(/API key|API_KEY|401|403|invalid/i.test(m)?"🔑 Key 好像不對，檢查一下有沒有貼完整":/429|quota|rate/i.test(m)?"⏳ 用太快或額度用完了，等一下再試":/請先填/.test(m)?"🔑 先填 API Key，或開示範模式先玩":"⚠️ "+m.slice(0,80));}}
   finally{sb.innerHTML="";if(latest.trim()){try{learnFromDialogue("",latest);}catch(e){}const fm=await deliver(parseSt(latest,tid),sb);const pl=extDir(latest),chg=!!(pl.goto||pl.enters.length||pl.leaves.length);if(state.autoTransition&&chg){if(state.confirmBeforeTransition){save();renderAll();showCfm(pl);}else{appPlan(pl).forEach(n=>state.chatHistory.push({role:"system",text:n}));save();renderAll();if(state.autoGenOnSwitch&&state.visualGenMode!=="procedural"&&pl.goto)Vis.genAI().catch(()=>{});}}else{if(state.autoTransition&&pl.visual&&["warm_glow","cafe_bokeh","rain_window","night_stars","park_breeze"].includes(pl.visual)){curScn().visual=pl.visual;Vis.sync();}save();renderMsgs();}const ts=fm.filter(r=>state.characters[r.charId]?.voice?.autoSpeak);if(ts.length)speak(ts);}else renderMsgs();isSnd=false;curAb=null;$("sendBtn").style.display="inline-block";$("stopBtn").style.display="none";}
@@ -557,7 +639,411 @@ on("fontSizeRange","input",e=>{state.appearance.fontSize=+e.target.value;save();
   if(window.visualViewport){const vv=()=>{document.querySelector(".shell").style.height=window.visualViewport.height+"px";};window.visualViewport.addEventListener("resize",vv);vv();}
   if(!state.onboardSeen&&!((state.apiKey||"").trim()||(state.groqKey||"").trim()))$("onboardBar").classList.add("show");
 }
-bind();renderAll();
+
+// ===== v14 全融合：穿書生活系統（身份/生活/訊息/文件/書架）=====
+function extractGlobal(s){const g={};for(const k of GLOBAL_KEYS)if(s&&s[k]!==undefined)g[k]=s[k];return g;}
+function applyGlobal(s){try{const raw=localStorage.getItem(SK_GLOBAL);if(raw){const g=JSON.parse(raw);for(const k of GLOBAL_KEYS)if(g[k]!==undefined)s[k]=g[k];}else localStorage.setItem(SK_GLOBAL,JSON.stringify(extractGlobal(s)));}catch(e){}return s;}
+function ensureLife(m){
+m.identity={name:"",age:"",job:"",background:"",home:"溫暖小家",personality:"",likes:"",taboos:"",...(m.identity||{})};
+const L=m.life||{};
+m.life={day:1,minutes:540,money:5000,mood:70,jobLevel:0,jobExp:0,actionCount:0,lastProactiveAt:-99,furniture:[],skills:{},...L,
+needs:{food:70,energy:80,hygiene:80,social:60,fun:60,comfort:60,...(L.needs||{})}};
+if(!Array.isArray(m.life.furniture))m.life.furniture=[];
+if(!m.life.skills||typeof m.life.skills!=="object")m.life.skills={};
+if(!m.dm||typeof m.dm!=="object")m.dm={};
+if(!m.dmUnread||typeof m.dmUnread!=="object")m.dmUnread={};
+if(!Array.isArray(m.docs))m.docs=[];
+return m;
+}
+const NEED_META=[["food","🍚 飽食"],["energy","⚡ 精力"],["hygiene","🛁 衛生"],["social","💬 社交"],["fun","🎮 娛樂"],["comfort","🛋️ 舒適"]];
+const clamp100=v=>Math.max(0,Math.min(100,Math.round(v)));
+function idText(){const i=state.identity||{};return[i.job,i.background,i.home,i.personality].join(" ");}
+function isVilla(){return/別墅|豪宅|透天厝|自己的房子|自有住宅/.test((state.identity||{}).home||"");}
+function isNightShift(){return/夜班|大夜|晚班|輪班/.test(idText());}
+function isBoss(){return/董事長|總裁|老闆|CEO|執行長|創辦人/.test(idText());}
+function isIntrovert(){return/內向|社恐|喜歡獨處|宅/.test(idText());}
+function isStudent(){return/學生|高中生|大學生|研究生/.test(idText());}
+function worldRules(){
+const r=[];
+if(isVilla())r.push("住處是自己的別墅，沒有房東：絕不出現房東、催租、租約、房租相關人物與事件，也不要用租屋方式稱呼住處。");
+if(isNightShift())r.push("使用者上夜班/大夜班：作息顛倒，白天補眠、深夜上班；不要在白天催他起床，關心他的睡眠與上班時間。");
+if(isBoss())r.push("使用者是董事長/老闆：以高階主管身份對待他（稱呼與態度符合身份），工作是開會決策、薪資高，不要把他當基層員工使喚。");
+if(isIntrovert())r.push("使用者偏內向：獨處能回血，不要硬拉他去熱鬧場合，尊重他需要安靜的時間。");
+if(isStudent())r.push("使用者是學生：有上課、作業、考試的生活節奏。");
+return r;
+}
+function identityPrompt(){
+const i=state.identity||{},parts=[];
+if(i.name)parts.push(`姓名：${i.name}`);if(i.age)parts.push(`年齡：${i.age}歲`);
+if(i.job)parts.push(`身份/職業：${i.job}`);if(i.background)parts.push(`背景：${i.background}`);
+if(i.home)parts.push(`住處：${i.home}`);if(i.personality)parts.push(`性格：${i.personality}`);
+if(i.likes)parts.push(`喜好：${i.likes}`);if(i.taboos)parts.push(`忌諱（不要踩）：${i.taboos}`);
+const rules=worldRules();
+return[`【我的身份（使用者本人，角色要照這個身份對待他）】${parts.length?parts.join("｜"):"尚未設定"}`,
+rules.length?`\n【世界規則】\n${rules.map(x=>"- "+x).join("\n")}`:""].filter(Boolean).join("\n");
+}
+function fmtTime(){const L=state.life,h=Math.floor(L.minutes/60),m=L.minutes%60;
+const seg=h<5?"深夜":h<8?"清晨":h<12?"上午":h<14?"中午":h<18?"下午":h<22?"晚上":"夜裡";
+return`第${L.day}天 ${String(h).padStart(2,"0")}:${String(m).padStart(2,"0")} ${seg}`;}
+function jobTitle(){const t=isBoss()?["小老闆","老闆","董事長","集團董事長"]:isStudent()?["打工新人","工讀生","資深工讀","店長助理"]:["實習生","正式員工","資深員工","組長","經理","總監","副總"];
+return t[Math.min(state.life.jobLevel,t.length-1)];}
+function skillTitle(p){return p>=25?"大師":p>=15?"精通":p>=8?"熟練":p>=3?"入門":"生疏";}
+function lifePrompt(){
+const L=state.life,low=NEED_META.filter(([k])=>L.needs[k]<30).map(([,n])=>n);
+return`【生活狀態】現在是${fmtTime()}，金錢 $${L.money}，心情 ${L.mood}/100，職級：${jobTitle()}。需求：${NEED_META.map(([k,n])=>`${n}${L.needs[k]}`).join("、")}。${low.length?`他現在${low.join("、")}偏低，自然地關心一下就好，不要唸。`:""}家裡有：${L.furniture.length?L.furniture.join("、"):"基本家具"}。時間與金錢要前後一致，不要憑空變出大筆錢。`;
+}
+function antiNovelPrompt(){
+return`【不要小說感（最重要）】這是真人聊天，不是小說。禁止大段旁白、禁止「他緩緩說道」「她輕聲說」「心中暗想」這類小說敘事、禁止劇情章節感與場景描寫段落。重點是對話本身：短句、口語、像傳訊息。動作只用簡短括號一句帶過，例如：（笑）你幹嘛、（靠過來）欸。不要用 *長長的動作描寫*。`;
+}
+function advanceTime(mins){
+const L=state.life,h=mins/60;
+L.minutes+=mins;
+while(L.minutes>=1440){L.minutes-=1440;L.day++;}
+const decay={food:4,energy:3,hygiene:2,social:2,fun:2,comfort:1};
+for(const k in decay)L.needs[k]=clamp100(L.needs[k]-decay[k]*h);
+}
+function lifeActions(){
+const boss=isBoss(),night=isNightShift(),stu=isStudent(),intro=isIntrovert(),L=state.life;
+const workPay=boss?8000+L.jobLevel*3000:night?1800+L.jobLevel*500:stu?600+L.jobLevel*200:1200+L.jobLevel*500;
+const acts=[
+{id:"eat",icon:"🍚",label:"吃飯",mins:60,money:-120,needs:{food:50,comfort:5},mood:5,result:"吃飽了"},
+{id:"cook",icon:"🍳",label:"煮飯",mins:90,money:-150,needs:{food:45,fun:10},mood:6,skill:"烹飪",result:"自己煮了一頓，味道不錯"},
+{id:"sleep",icon:"😴",label:night?"白天補眠":"睡覺",mins:480,money:0,needs:{energy:75,food:-15,hygiene:-10,comfort:10},mood:8,result:"睡了一覺，精神回來了"},
+{id:"rest",icon:"🛋️",label:"在家躺著",mins:60,money:0,needs:{energy:20,comfort:18,fun:8},mood:6,result:"躺著放空，舒服"},
+{id:"bath",icon:"🛁",label:"洗澡",mins:40,money:0,needs:{hygiene:55,comfort:12,energy:5},mood:6,result:"洗完澡，清清爽爽"},
+{id:"work",icon:boss?"👔":night?"🌙":"💼",label:boss?"開會決策":night?"夜班上班":stu?"打工":"上班",mins:240,money:workPay,needs:{energy:-25,food:-20,fun:-10,social:8},mood:-2,skill:boss?"經營":"工作",job:true,result:`${boss?"開完會拍板了":night?"夜班下班了":stu?"打工結束":"上班結束"}，入帳 $${workPay}`},
+{id:"shop",icon:"🛍️",label:"逛街",mins:120,money:-400,needs:{fun:22,comfort:5,energy:-10},mood:8,result:"逛了一圈，買了點小東西"},
+{id:"date",icon:"💕",label:"約會",mins:180,money:-500,needs:{social:32,fun:26,food:15,energy:-10},mood:14,skill:"社交",result:"約會很開心"},
+{id:"exercise",icon:"🏃",label:"運動",mins:60,money:0,needs:{energy:-12,hygiene:-18,fun:15,comfort:-5},mood:10,skill:"運動",result:"動一動，流汗很爽"},
+{id:"alone",icon:"🎧",label:intro?"獨處回血":"獨處",mins:90,money:0,needs:{energy:15,comfort:15,fun:12,social:intro?10:-8},mood:intro?12:5,result:intro?"一個人待著，電充回來了":"獨處了一下"},
+{id:"party",icon:"🎉",label:"聚會",mins:180,money:-300,needs:{social:36,fun:30,energy:-18,food:10},mood:12,skill:"社交",result:"跟朋友聚完，笑到不行"},
+];
+if(stu)acts.splice(6,0,{id:"class",icon:"📚",label:"上課",mins:180,money:0,needs:{energy:-15,fun:-5,social:12},mood:0,skill:"學習",result:"上完課了"});
+else acts.push({id:"study",icon:"📖",label:"學習",mins:90,money:0,needs:{energy:-10,fun:-3},mood:3,skill:"學習",result:"學了點新東西"});
+return acts;
+}
+function doAction(id,opts={}){
+ensureLife(state);const L=state.life;
+const act=lifeActions().find(a=>a.id===id);if(!act)return false;
+if(act.money<0&&L.money+act.money<0){toast("💸 錢不夠，先去上班賺一點");if(!opts.quiet)state.chatHistory.push({role:"system",text:`💸 錢不夠（剩 $${L.money}），「${act.label}」先緩緩`});save();renderV14();renderMsgs();return false;}
+advanceTime(act.mins);
+L.money+=act.money;
+for(const k in act.needs)L.needs[k]=clamp100(L.needs[k]+act.needs[k]);
+L.mood=clamp100(L.mood+(act.mood||0));
+let extra="";
+if(act.skill){L.skills[act.skill]=(L.skills[act.skill]||0)+1;extra=`｜${act.skill}・${skillTitle(L.skills[act.skill])}`;}
+if(act.job){L.jobExp++;if(L.jobExp>=5){L.jobExp=0;L.jobLevel++;extra+=`｜🎉 升職：${jobTitle()}`;}}
+const low=NEED_META.filter(([k])=>L.needs[k]<20);
+if(low.length)L.mood=clamp100(L.mood-5);
+L.actionCount++;
+state.chatHistory.push({role:"system",text:`${act.icon} ${act.result}（${fmtTime()}｜$${L.money}${extra}）`});
+if(low.length)state.chatHistory.push({role:"system",text:`⚠️ ${low.map(([,n])=>n).join("、")}有點低，顧一下自己`});
+// 角色偶爾反應（本地短句，不燒 AI 額度）
+if(L.actionCount%3===0){const c=actChars()[0];
+if(c){const lines=[`（看你）${act.icon} 喔，${act.label}完了？`,`欸，${act.label}完還好嗎`,`（笑）感覺你心情不錯欸`,`嗯嗯，休息一下啦`];
+state.chatHistory.push({role:"model",charId:c.id,speakerName:c.name,text:lines[L.actionCount%lines.length]});}}
+save();renderV14();renderMsgs();updateHdr();
+maybeProactiveDM(act.id);
+return true;
+}
+const FURNITURE=[
+{id:"sofa",name:"沙發",icon:"🛋️",price:3000,needs:{comfort:15,fun:5}},
+{id:"bed",name:"好床",icon:"🛏️",price:5000,needs:{comfort:20,energy:10}},
+{id:"tv",name:"電視",icon:"📺",price:4000,needs:{fun:18,comfort:5}},
+{id:"desk",name:"書桌",icon:"🪑",price:2000,needs:{comfort:8}},
+{id:"fridge",name:"冰箱",icon:"🧊",price:3500,needs:{food:10,comfort:8}},
+{id:"tub",name:"浴缸",icon:"🛁",price:6000,needs:{hygiene:10,comfort:18}},
+{id:"speaker",name:"音響",icon:"🔊",price:4500,needs:{fun:15,comfort:8}},
+{id:"plant",name:"盆栽",icon:"🪴",price:800,needs:{comfort:6,fun:4}},
+];
+function buyFurniture(fid){
+ensureLife(state);const L=state.life,f=FURNITURE.find(x=>x.id===fid);if(!f)return false;
+if(L.furniture.includes(f.name)){toast(`家裡已經有${f.name}了`);return false;}
+if(L.money<f.price){toast("💸 錢不夠買"+f.name);return false;}
+L.money-=f.price;L.furniture.push(f.name);
+for(const k in f.needs)L.needs[k]=clamp100(L.needs[k]+f.needs[k]);
+L.mood=clamp100(L.mood+6);
+state.chatHistory.push({role:"system",text:`${f.icon} 買了${f.name}（-$${f.price}，剩 $${L.money}），家裡更舒服了`});
+save();renderV14();renderMsgs();return true;
+}
+// ===== 傳訊息 DM =====
+let currentDmId=null,dmSending=false;
+function dmThread(cid){ensureLife(state);if(!state.dm[cid])state.dm[cid]=[];return state.dm[cid];}
+function dmUnreadTotal(){return Object.values(state.dmUnread||{}).reduce((a,b)=>a+(b||0),0);}
+function maybeProactiveDM(reason,force=false){
+ensureLife(state);const L=state.life;
+if(!force&&(L.actionCount-L.lastProactiveAt<3||Math.random()>0.35))return false;
+const chars=Object.values(state.characters);if(!chars.length)return false;
+const c=chars[Math.floor(Math.random()*chars.length)];
+const h=Math.floor(L.minutes/60);let text;
+if(L.needs.food<35)text="你吃飯了沒？不要餓著欸";
+else if(L.needs.energy<35)text="你看起來很累，休息一下啦";
+else if(isNightShift()&&h>=22)text="要上班了喔，路上小心";
+else if(reason==="work")text="下班啦？辛苦了";
+else if(reason==="date")text="今天很開心欸，下次還要";
+else text=["在幹嘛？","欸，想你了","今天過得怎樣","有空聊聊嗎"][Math.floor(Math.random()*4)];
+dmThread(c.id).push({role:"model",charId:c.id,speakerName:c.name,text,ts:Date.now(),read:false});
+state.dmUnread[c.id]=(state.dmUnread[c.id]||0)+1;L.lastProactiveAt=L.actionCount;
+save();renderDmList();updateLifeBar();toast(`💬 ${c.name} 傳訊息給你`);
+return true;
+}
+async function sendDm(cid,text){
+const t=(text||"").trim();if(!t||dmSending)return false;
+const c=state.characters[cid];if(!c)return false;
+const th=dmThread(cid);th.push({role:"user",text:t,ts:Date.now(),read:false});
+save();renderDmChat();
+dmSending=true;const ty=$("dmTyping");if(ty)ty.style.display="block";
+let reply="";
+const hasKey=((state.groqKey||state.apiKey||state.orKey||state.customKey)||"").trim();
+try{
+if(state.demoMode&&!hasKey){await new Promise(r=>setTimeout(r,600));reply=`（笑）嗯嗯，我有看到。填了 Key 我就會真的回你訊息喔。`;}
+else{
+const sys=sysPrm(cid)+`\n【傳訊息】這是手機一對一訊息，不是面對面。像真人傳訊息：短句、口語，可以連傳兩三則短的（每行一則）。不要寫「${c.name}：」開頭，直接寫訊息內容。`;
+const raw=await stAI(cid,false,()=>{},{system:sys,history:th.slice(-20)});
+reply=cleanHuman(raw).replace(new RegExp(`^${c.name}\\s*[:：]\\s*`,""),"").trim();
+}
+}catch(e){reply="欸我剛剛訊號不好，再說一次？";}
+if(ty)ty.style.display="none";dmSending=false;
+th.forEach(m=>{if(m.role==="user")m.read=true;});
+const lines=reply.split(/\n+/).map(x=>x.trim()).filter(Boolean).slice(0,3);
+(lines.length?lines:[reply]).forEach(x=>th.push({role:"model",charId:cid,speakerName:c.name,text:x,ts:Date.now(),read:true}));
+save();renderDmChat();renderDmList();
+return true;
+}
+// ===== 合約文件 =====
+const DOC_TYPES={business:{label:"🤝 談生意合約",dir:-1,terms:"雙方合作經營，簽署方支付合作金，收益依約定比例分配。"},
+loan:{label:"💰 借款合約",dir:1,terms:"出借方借予簽署方下列金額，簽署方應於期限內償還。"},
+coop:{label:"📑 合作合約",dir:-1,terms:"雙方共同投入下列金額執行合作項目，盈虧共擔。"}};
+let currentDocId=null,docSigDrawn=false;
+function createDoc(type,opts={}){
+ensureLife(state);const meta=DOC_TYPES[type]||DOC_TYPES.coop;
+const party=opts.party||actChars()[0]?.name||"對方";
+const amount=Math.max(0,Math.round(opts.amount||(2000+Math.floor(Math.random()*8)*1000)));
+const doc={id:"doc_"+Date.now()+"_"+Math.floor(Math.random()*999),type,title:meta.label.replace(/^\S+\s/,""),
+party,amount,terms:opts.terms||meta.terms,status:"pending",negotiated:false,signature:"",createdAt:Date.now(),dir:meta.dir};
+state.docs.unshift(doc);save();renderDocs();
+return doc;
+}
+function signDoc(id,sigData){
+ensureLife(state);const doc=state.docs.find(d=>d.id===id);if(!doc||doc.status!=="pending")return false;
+const sig=sigData||doc.signature;
+if(!sig)return false; // 沒簽名不能確認
+doc.signature=sig;doc.status="signed";doc.signedAt=Date.now();
+const delta=doc.dir*doc.amount;state.life.money+=delta;
+state.chatHistory.push({role:"system",text:`✍️ 簽了「${doc.title}」（${doc.party}，${delta>=0?"+":"-"}$${Math.abs(delta)}，剩 $${state.life.money}）`});
+save();renderV14();renderMsgs();return true;
+}
+function rejectDoc(id){const doc=state.docs.find(d=>d.id===id);if(!doc||doc.status!=="pending")return false;
+doc.status="rejected";state.chatHistory.push({role:"system",text:`📄 拒絕了「${doc.title}」，沒簽`});save();renderDocs();renderMsgs();return true;}
+function negotiateDoc(id,proposed){
+const doc=state.docs.find(d=>d.id===id);if(!doc||doc.status!=="pending"||doc.negotiated)return false;
+const p=Math.max(0,Math.round(Number(proposed)||0));if(!p)return false;
+doc.amount=Math.round((doc.amount+p)/2);doc.negotiated=true;
+save();renderDocs();return doc.amount;
+}
+// ===== 書架多存檔 =====
+function listBooks(){return booksMeta?booksMeta.books:[];}
+function createBook(name){
+save();const id="book_"+Date.now();
+const s=defState();applyGlobal(s);
+booksMeta.books.push({id,name:name||`第${booksMeta.books.length+1}本書`,createdAt:Date.now(),state:s});
+return switchBook(id);
+}
+function switchBook(id){
+save();const b=booksMeta.books.find(x=>x.id===id);if(!b)return false;
+booksMeta.activeId=id;state=mergeState(b.state||defState());applyGlobal(state);
+currentDmId=null;save();renderAll();toast(`📚 已切換到「${b.name}」`);return true;
+}
+function deleteBook(id){
+if(!booksMeta||booksMeta.books.length<=1){toast("至少保留一本書");return false;}
+const wasActive=booksMeta.activeId===id;
+booksMeta.books=booksMeta.books.filter(b=>b.id!==id);
+if(wasActive)return switchBook(booksMeta.books[0].id);
+save();renderBooks();return true;
+}
+function renameBook(id,name){const b=booksMeta?.books.find(x=>x.id===id);if(!b||!name?.trim())return false;b.name=name.trim();save();renderBooks();return true;}
+// ===== 打字自由：行動意圖解析 =====
+function parseLifeIntent(text){
+const t=(text||"").trim();if(!t)return null;
+if(/嗎|？|\?/.test(t))return null; // 問句交給 AI，不要誤執行
+if(/簽約|合約|借錢|談生意|合作案/.test(t))return{kind:"doc",type:/借錢/.test(t)?"loan":/談生意/.test(t)?"business":"coop"};
+const furn=FURNITURE.find(f=>new RegExp(`買.*${f.name.replace("好","")}`).test(t));
+if(furn)return{kind:"furniture",id:furn.id};
+const dateM=t.match(/約(.{1,6}?)(?:一起|去|吃|看|逛|玩)/);
+if(dateM||/約會/.test(t)){const ch=Object.values(state.characters).find(c=>t.includes(c.name));return{kind:"action",id:"date",charId:ch?.id};}
+if(/在家躺|躺著|躺一下|休息一下/.test(t))return{kind:"action",id:"rest"};
+if(/睡覺|去睡|睡了|補眠/.test(t))return{kind:"action",id:"sleep"};
+if(/洗澡|沖澡|泡澡/.test(t))return{kind:"action",id:"bath"};
+if(/上課/.test(t))return{kind:"action",id:isStudent()?"class":"study"};
+if(/上班|去公司|開會|工作/.test(t))return{kind:"action",id:"work"};
+if(/煮飯|下廚|自己煮/.test(t))return{kind:"action",id:"cook"};
+if(/吃飯|吃東西|吃早餐|吃午餐|吃晚餐|吃宵夜|好餓|肚子餓/.test(t))return{kind:"action",id:"eat"};
+if(/運動|跑步|健身|打球/.test(t))return{kind:"action",id:"exercise"};
+if(/聚會|跟朋友聚|出去聚/.test(t))return{kind:"action",id:"party"};
+if(/逛街|購物|買東西/.test(t))return{kind:"action",id:"shop"};
+if(/獨處|一個人待|想靜一靜/.test(t))return{kind:"action",id:"alone"};
+if(/^(去|到|前往|回到|走進|來到)/.test(t))return{kind:"goto"};
+return null;
+}
+function handleTypedLife(t){
+const intent=parseLifeIntent(t);if(!intent)return false;
+if(intent.kind==="goto"){advanceTime(30);save();return false;} // 場景切換交給既有 detectScene + AI 回應
+state.chatHistory.push({role:"user",text:t});$("userInput").value="";
+try{autoAddChars(t);}catch(e){}
+if(intent.kind==="doc"){const doc=createDoc(intent.type);state.chatHistory.push({role:"system",text:`📄 「${doc.title}」送到你面前了（${doc.party}，$${doc.amount}），看完再簽`});save();renderMsgs();openDoc(doc.id);return true;}
+if(intent.kind==="furniture"){save();renderMsgs();buyFurniture(intent.id);return true;}
+if(intent.charId&&state.characters[intent.charId]&&!state.activeCharIds.includes(intent.charId))state.activeCharIds.push(intent.charId);
+save();renderMsgs();doAction(intent.id);return true;
+}
+// ===== v14 UI 渲染 =====
+function updateLifeBar(){
+const el=$("lifeBar");if(!el)return;ensureLife(state);const L=state.life;
+const low=NEED_META.filter(([k])=>L.needs[k]<25).map(([,n])=>n).join(" ");
+const un=dmUnreadTotal();
+el.innerHTML=`<span>🕐 ${fmtTime()}</span><span>💰 $${L.money}</span><span>${L.mood>=70?"😊":L.mood>=40?"😐":"😞"} ${L.mood}</span>${low?`<span style="color:#fca5a5">⚠️ ${low}</span>`:""}${un?`<span style="color:#fbbf24">💬 ${un} 則未讀</span>`:""}`;
+const b=$("dmNavBtn");if(b)b.textContent=un?`💬 訊息(${un})`:"💬 訊息";
+}
+function renderLife(){
+const box=$("lifeNeeds");if(!box)return;ensureLife(state);const L=state.life;
+$("lifeStatus").textContent=`🕐 ${fmtTime()}｜💰 $${L.money}｜心情 ${L.mood}/100｜職級 ${jobTitle()}${L.jobExp?`（再上班 ${5-L.jobExp} 次升職）`:""}`;
+box.innerHTML=NEED_META.map(([k,n])=>`<div class="need"><span>${n}</span><div class="nbar"><i style="width:${L.needs[k]}%;background:${L.needs[k]<25?"#ef4444":L.needs[k]<50?"#f59e0b":"#22c55e"}"></i></div><b>${L.needs[k]}</b></div>`).join("");
+const ag=$("actionGrid");ag.innerHTML="";
+lifeActions().forEach(a=>{const b=document.createElement("button");b.type="button";b.className="actcard";
+b.innerHTML=`<span class="aic">${a.icon}</span>${a.label}<small>${Math.round(a.mins/60*10)/10}h${a.money?`・${a.money>0?"+":""}$${a.money}`:""}</small>`;
+b.onclick=()=>doAction(a.id);ag.appendChild(b);});
+const sk=$("skillList");const entries=Object.entries(L.skills);
+sk.textContent=entries.length?entries.map(([n,p])=>`${n}・${skillTitle(p)}`).join("　"):"還沒有技能，去煮飯/運動/上班累積吧";
+const fg=$("furnitureGrid");fg.innerHTML="";
+FURNITURE.forEach(f=>{const owned=L.furniture.includes(f.name);const b=document.createElement("button");b.type="button";b.className="actcard"+(owned?" owned":"");
+b.innerHTML=`<span class="aic">${f.icon}</span>${f.name}<small>${owned?"已擁有":"$"+f.price}</small>`;
+b.onclick=()=>buyFurniture(f.id);fg.appendChild(b);});
+$("homeList").textContent=L.furniture.length?`🏠 家裡：${L.furniture.join("、")}`:"🏠 家裡只有基本家具，買點東西讓家更舒服";
+updateLifeBar();
+}
+function renderDmList(){
+const box=$("dmList");if(!box)return;
+box.innerHTML="";
+Object.values(state.characters).forEach(c=>{
+const th=state.dm[c.id]||[],last=th[th.length-1],un=state.dmUnread[c.id]||0;
+const r=document.createElement("div");r.className="dmrow";
+r.appendChild(mkAv(c,"mav"));
+const mid=document.createElement("div");mid.className="dmmid";
+mid.innerHTML=`<b>${escH(c.name)}</b><span>${last?escH(last.text.slice(0,28)):"點進去傳訊息"}</span>`;
+r.appendChild(mid);
+if(un){const bd=document.createElement("span");bd.className="unread";bd.textContent=un;r.appendChild(bd);}
+r.onclick=()=>openDm(c.id);box.appendChild(r);
+});
+updateLifeBar();
+}
+function openDm(cid){
+currentDmId=cid;state.dmUnread[cid]=0;
+dmThread(cid).forEach(m=>m.read=true);
+save();$("dmListView").style.display="none";$("dmChatView").style.display="flex";
+$("dmChatName").textContent=state.characters[cid]?.name||"";
+renderDmChat();renderDmList();
+}
+function renderDmChat(){
+const box=$("dmMsgs");if(!box||!currentDmId)return;
+box.innerHTML="";
+dmThread(currentDmId).forEach(m=>{
+const d=document.createElement("div");d.className="dmb "+(m.role==="user"?"me":"them");
+d.innerHTML=fmt(m.text)+(m.role==="user"?`<small>${m.read?"✓✓ 已讀":"✓ 已送出"}</small>`:"");
+box.appendChild(d);
+});
+box.scrollTop=box.scrollHeight;
+}
+function renderDocs(){
+const box=$("docList");if(!box)return;ensureLife(state);
+box.innerHTML=state.docs.length?"":"<p class='tip'>還沒有文件。按上面按鈕產生，或在對話打「談生意」「借錢」「簽約」。</p>";
+state.docs.forEach(d=>{
+const r=document.createElement("div");r.className="crow";
+const st={pending:"⏳ 待簽",signed:"✍️ 已簽",rejected:"❌ 已拒絕"}[d.status];
+r.innerHTML=`<span>📄 ${escH(d.title)}｜${escH(d.party)}｜$${d.amount}｜${st}</span>`;
+const b=document.createElement("button");b.type="button";b.className="btn sec sm";b.textContent="查看";
+b.onclick=()=>openDoc(d.id);r.appendChild(b);box.appendChild(r);
+});
+}
+function openDoc(id){
+const doc=state.docs.find(d=>d.id===id);if(!doc)return;
+currentDocId=id;docSigDrawn=!!doc.signature;
+$("docTitle").textContent=doc.title;
+$("docBody").innerHTML=`<p>甲方：${escH(doc.party)}</p><p>乙方：${escH(state.identity.name||"我")}${state.identity.job?`（${escH(state.identity.job)}）`:""}</p><p>${escH(doc.terms)}</p><p class="docamt">金額：$${doc.amount}${doc.dir>0?"（簽署後入帳）":"（簽署後支付）"}</p><p>狀態：${{pending:"待簽署",signed:"已簽署",rejected:"已拒絕"}[doc.status]}${doc.negotiated?"・已還價一輪":""}</p>`;
+$("docModal").classList.add("open");
+const cv=$("sigPad"),ctx=cv.getContext("2d");
+requestAnimationFrame(()=>{cv.width=cv.clientWidth*2;cv.height=220;ctx.lineWidth=4;ctx.lineCap="round";ctx.strokeStyle="#1e293b";
+if(doc.signature){const img=new Image();img.onload=()=>ctx.drawImage(img,0,0,cv.width,cv.height);img.src=doc.signature;}
+syncDocBtns();});
+syncDocBtns();
+}
+function syncDocBtns(){
+const doc=state.docs.find(d=>d.id===currentDocId);if(!doc)return;
+const pending=doc.status==="pending";
+$("docSignBtn").disabled=!(pending&&docSigDrawn);
+$("docSignBtn").textContent=pending?(docSigDrawn?"✍️ 確認簽署":"先在上面親筆簽名"):"已處理";
+$("docRejectBtn").style.display=pending?"":"none";
+$("docNegBtn").style.display=pending&&!doc.negotiated?"":"none";
+}
+function renderBooks(){
+const box=$("bookList");if(!box||!booksMeta)return;
+box.innerHTML="";
+booksMeta.books.forEach(b=>{
+const r=document.createElement("div");r.className="crow"+(b.id===booksMeta.activeId?" ed":"");
+const info=document.createElement("span");
+info.innerHTML=`📖 <b>${escH(b.name)}</b><br><small>${new Date(b.createdAt).toLocaleString("zh-TW")}${b.id===booksMeta.activeId?"・目前這本":""}</small>`;
+r.appendChild(info);
+const mk=(label,fn)=>{const btn=document.createElement("button");btn.type="button";btn.className="btn sec sm";btn.textContent=label;btn.onclick=fn;r.appendChild(btn);};
+if(b.id!==booksMeta.activeId)mk("切換",()=>switchBook(b.id));
+mk("改名",()=>{const n=prompt("新書名：",b.name);if(n)renameBook(b.id,n);});
+mk("刪除",()=>{if(confirm(`刪除「${b.name}」？這本的進度會消失`))deleteBook(b.id);});
+box.appendChild(r);
+});
+}
+function syncIdentity(){
+const pane=$("tab-me");if(!pane||pane.contains(document.activeElement))return;
+const i=state.identity;
+const set=(id,v)=>{const e=$(id);if(e)e.value=v??"";};
+set("idName",i.name);set("idAge",i.age);set("idJob",i.job);set("idBg",i.background);
+set("idHome",i.home);set("idPersonality",i.personality);set("idLikes",i.likes);set("idTaboos",i.taboos);
+set("idMoney",state.life.money);
+const hint=$("idRuleHint");if(hint){const r=worldRules();hint.textContent=r.length?"🌍 世界規則生效中："+r.join(" "):"填好身份後，角色會照你的身份對待你（別墅無房東、夜班作息、老闆稱呼、學生上課…）。";}
+}
+function renderV14(){try{ensureLife(state);renderLife();renderDmList();if(currentDmId)renderDmChat();renderDocs();renderBooks();syncIdentity();}catch(e){}}
+function bindV14(){
+on("lifeBar","click",()=>openDrw("life"));
+on("lifeNavBtn","click",()=>openDrw("life"));
+on("dmNavBtn","click",()=>openDrw("msg"));
+on("docNavBtn","click",()=>openDrw("doc"));
+[["idName","name"],["idAge","age"],["idJob","job"],["idBg","background"],["idHome","home"],["idPersonality","personality"],["idLikes","likes"],["idTaboos","taboos"]]
+.forEach(([id,k])=>on(id,"input",e=>{state.identity[k]=e.target.value;save();syncIdentityHint();}));
+on("idMoney","input",e=>{const v=parseInt(e.target.value,10);if(!isNaN(v)){state.life.money=v;save();updateLifeBar();}});
+document.querySelectorAll("[data-doc]").forEach(b=>b.onclick=()=>{
+const party=prompt("對方是誰？",actChars()[0]?.name||"");if(party===null)return;
+const amt=prompt("金額 $","5000");if(amt===null)return;
+const doc=createDoc(b.dataset.doc,{party:party.trim()||undefined,amount:parseInt(amt,10)||undefined});
+openDoc(doc.id);});
+on("newBookBtn","click",()=>{const n=prompt("新書名：",`第${booksMeta.books.length+1}本書`);if(n!==null)createBook(n.trim()||undefined);});
+on("dmBackBtn","click",()=>{currentDmId=null;$("dmChatView").style.display="none";$("dmListView").style.display="block";renderDmList();});
+on("dmForm","submit",e=>{e.preventDefault();const v=$("dmInput").value;$("dmInput").value="";if(currentDmId)sendDm(currentDmId,v);});
+on("docCloseBtn","click",()=>$("docModal").classList.remove("open"));
+on("docClearSigBtn","click",()=>{const cv=$("sigPad");cv.getContext("2d").clearRect(0,0,cv.width,cv.height);docSigDrawn=false;const d=state.docs.find(x=>x.id===currentDocId);if(d&&d.status==="pending")d.signature="";syncDocBtns();});
+on("docSignBtn","click",()=>{const cv=$("sigPad");if(signDoc(currentDocId,docSigDrawn?cv.toDataURL():"")){$("docModal").classList.remove("open");toast("✍️ 簽好了");}else toast("先親筆簽名才能確認");});
+on("docRejectBtn","click",()=>{rejectDoc(currentDocId);$("docModal").classList.remove("open");});
+on("docNegBtn","click",()=>{const doc=state.docs.find(d=>d.id===currentDocId);if(!doc)return;
+const v=prompt(`目前 $${doc.amount}，你想還價到多少？（只能還一次）`,String(Math.round(doc.amount*0.7)));
+if(v===null)return;const r=negotiateDoc(doc.id,parseInt(v,10));
+if(r){toast(`對方還價：$${r}，接受就簽名`);openDoc(doc.id);}});
+const cv=$("sigPad");let drawing=false,last=null;
+const pos=e=>{const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*cv.width/r.width,y:(e.clientY-r.top)*cv.height/r.height};};
+cv.addEventListener("pointerdown",e=>{drawing=true;last=pos(e);cv.setPointerCapture(e.pointerId);});
+cv.addEventListener("pointermove",e=>{if(!drawing)return;const p=pos(e),ctx=cv.getContext("2d");
+ctx.beginPath();ctx.moveTo(last.x,last.y);ctx.lineTo(p.x,p.y);ctx.stroke();last=p;
+if(!docSigDrawn){docSigDrawn=true;syncDocBtns();}});
+cv.addEventListener("pointerup",()=>drawing=false);
+cv.addEventListener("pointercancel",()=>drawing=false);
+}
+function syncIdentityHint(){const hint=$("idRuleHint");if(hint){const r=worldRules();hint.textContent=r.length?"🌍 世界規則生效中："+r.join(" "):"填好身份後，角色會照你的身份對待你。";}}
+
+bind();bindV14();renderAll();
 </script>
 </body>
 </html>
