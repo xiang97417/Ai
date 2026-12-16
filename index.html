@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes"/>
 <meta name="mobile-web-app-capable" content="yes"/>
 <link rel="manifest" href="manifest.json"/>
-<title>沉浸式人際劇場 v16</title>
+<title>沉浸式人際劇場 v17</title>
 <style>
 :root{--ac:#6366f1;--ac2:#ec4899;--soft:rgba(99,102,241,.14);--out:linear-gradient(135deg,#0f172a,#1e1b4b,#312e81);--cbg:linear-gradient(160deg,#1e293b,#0f172a);--cimg:none;--blur:0px;--dim:rgba(15,23,42,.26);--ba:.92}
 *{box-sizing:border-box}
@@ -109,13 +109,13 @@ body{margin:0;padding-bottom:env(safe-area-inset-bottom);font-family:-apple-syst
   <div class="stage" id="stageArea"><div id="messagesList" style="display:flex;flex-direction:column;gap:12px"></div><div id="streamingArea" style="display:flex;flex-direction:column;gap:12px"></div></div>
   <div class="cfm" id="confirmBar"><div style="font-size:13px;line-height:1.45" id="confirmText"></div><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn gl sm" id="confirmNoBtn" type="button">❌ 留在原地</button><button class="btn sm" id="confirmYesBtn" type="button">✅ 確認切換</button></div></div>
   <div class="comp-wrap">
-    <div class="ctools"><select id="speakerTargetSelect"><option value="auto">✨ 全體自由互動</option></select><button class="btn gl sm" id="continueBtn" type="button">🎬 繼續</button><button class="btn gl sm" id="lifeNavBtn" type="button">🏠 生活</button><button class="btn gl sm" id="dmNavBtn" type="button">💬 訊息</button><button class="btn gl sm" id="docNavBtn" type="button">📄 文件</button><span id="speedBadge" style="font-size:11px;color:#cbd5e1;margin-left:auto">v16</span></div>
+    <div class="ctools"><select id="speakerTargetSelect"><option value="auto">✨ 全體自由互動</option></select><button class="btn gl sm" id="continueBtn" type="button">🎬 繼續</button><button class="btn gl sm" id="lifeNavBtn" type="button">🏠 生活</button><button class="btn gl sm" id="dmNavBtn" type="button">💬 訊息</button><button class="btn gl sm" id="docNavBtn" type="button">📄 文件</button><span id="speedBadge" style="font-size:11px;color:#cbd5e1;margin-left:auto">v17</span></div>
     <form class="comp" id="chatForm"><button class="btn gl" id="micBtn" type="button">🎙️</button><input type="text" id="userInput" placeholder="聊天，或打「吃飯」「上班」「約她去咖啡廳」..." autocomplete="off"/><button class="btn" id="sendBtn" type="submit">送出</button><button class="btn stp" id="stopBtn" type="button" style="display:none">⏹ 停止</button></form>
   </div>
 </main>
 <div class="dbk" id="drawerBackdrop"></div>
 <aside class="drw" id="settingsDrawer">
-  <div class="dhdr"><span>⚙️ 劇場設定 (v16)</span><button class="btn sec sm" id="closeDrawerBtn" type="button">✕ 收起</button></div>
+  <div class="dhdr"><span>⚙️ 劇場設定 (v17)</span><button class="btn sec sm" id="closeDrawerBtn" type="button">✕ 收起</button></div>
   <div class="dtabs"><button class="tbtn active" data-tab="cast">👥 角色</button><button class="tbtn" data-tab="me">🧑 身份</button><button class="tbtn" data-tab="life">🏠 生活</button><button class="tbtn" data-tab="msg">💬 訊息</button><button class="tbtn" data-tab="doc">📄 文件</button><button class="tbtn" data-tab="scene">🎬 場景</button><button class="tbtn" data-tab="book">📚 書架</button><button class="tbtn" data-tab="ambient">🔊 背景音</button><button class="tbtn" data-tab="bg">🎨 外觀</button><button class="tbtn" data-tab="ai">⚡ AI</button></div>
   <div class="dbody">
     <section class="pane active" id="tab-cast">
@@ -211,7 +211,7 @@ const SK="life_social_sim_pro_v14",SK_GLOBAL=SK+"_global",GLOBAL_KEYS=["provider
 const VP=[{id:"Vindemiatrix",l:"👩 溫柔氣質女聲",g:"F",p:1.06,r:.96},{id:"Leda",l:"👧 元氣青春少女",g:"F",p:1.18,r:1.06},{id:"Aoede",l:"👩 輕快開朗女聲",g:"F",p:1.1,r:1.04},{id:"Kore",l:"👩 知性成熟御姐",g:"F",p:.96,r:.98},{id:"Sulafat",l:"👩 溫暖大姊姊",g:"F",p:1,r:.95},{id:"Despina",l:"👧 軟萌柔順女聲",g:"F",p:1.14,r:.94},{id:"Charon",l:"👨 沉穩磁性男聲",g:"M",p:.85,r:.96},{id:"Enceladus",l:"👨 低沉氣音男聲",g:"M",p:.82,r:.9},{id:"Puck",l:"🧑 陽光開朗少年",g:"M",p:1.02,r:1.08},{id:"Umbriel",l:"👨 溫和暖男聲線",g:"M",p:.92,r:.98},{id:"Fenrir",l:"👨 熱血張力男聲",g:"M",p:.9,r:1.05},{id:"Orus",l:"👨 冷峻霸氣男聲",g:"M",p:.78,r:.95}];
 const AN={cafe:"☕ 咖啡廳",rain:"🌧️ 雨夜",fire:"🔥 暖爐",night:"🌙 深夜風",intimate:"💓 心跳呼吸",ocean:"🌊 海浪",custom:"🎵 自訂"};
 const TH={aurora:{ac:"#6366f1",ac2:"#ec4899",out:"linear-gradient(135deg,#0f172a,#1e1b4b,#312e81)"},sakura:{ac:"#ec4899",ac2:"#f43f5e",out:"linear-gradient(135deg,#4c0519,#831843,#be185d)"},sunset:{ac:"#f97316",ac2:"#e11d48",out:"linear-gradient(135deg,#431407,#7c2d12,#9f1239)"},forest:{ac:"#10b981",ac2:"#0ea5e9",out:"linear-gradient(135deg,#022c22,#064e3b,#0c4a6e)"},neon:{ac:"#06b6d4",ac2:"#a855f7",out:"linear-gradient(135deg,#020617,#1e1b4b,#083344)"}};
-function defState(){return{provider:"auto",apiKey:"",groqKey:"",model:"gemini-3.5-flash-lite",autoTransition:true,confirmBeforeTransition:true,visualGenMode:"procedural",autoGenOnSwitch:false,aiParams:{temperature:.85,maxTokens:250,divergence:3,safetyLevel:"unrestricted",multiMode:"auto",humanLevel:3,splitMsgs:true,adultMode:false,autoChar:true,autoScene:true},customUrl:"",customKey:"",orKey:"",providerCooldown:{},appearance:{theme:"aurora",chatBg:"linear-gradient(160deg,#1e293b,#0f172a)",chatImg:"",blur:0,dim:26,bubbleAlpha:92,fontSize:14},demoMode:false,onboardSeen:false,ambient:{enabled:false,preset:"cafe",volume:55,customUrl:"",customName:""},editingCharId:"char_gf",activeCharIds:["char_gf"],currentActivityIndex:0,currentSceneIndex:0,activities:[{name:"居家陪伴",desc:"在家輕鬆相處"},{name:"喝咖啡聊天",desc:"邊喝咖啡邊聊天"},{name:"深夜談心",desc:"聊些真心話"}],scenes:[{id:"sc_home",name:"溫暖小家",description:"溫馨小家，燈光柔和安靜",residentIds:["char_gf"],visual:"warm_glow",videoUrl:"",videoName:"",aiImgSaved:false,videoSound:false},{id:"sc_cafe",name:"巷口咖啡廳",description:"午後咖啡廳，木桌上擺著熱拿鐵",residentIds:["char_barista","char_friend"],visual:"cafe_bokeh",videoUrl:"",videoName:"",aiImgSaved:false,videoSound:false},{id:"sc_lib",name:"學校圖書館",description:"安靜角落，窗外下著小雨",residentIds:["char_friend"],visual:"rain_window",videoUrl:"",videoName:"",aiImgSaved:false,videoSound:false}],characters:{char_gf:{id:"char_gf",name:"蘇語晴",color:"#ec4899",relation:"同居女朋友",personality:"溫柔體貼帶點黏人，偶爾吃醋撒嬌。",catchphrase:"欸、笨蛋",userCallsign:"寶貝",replyLength:2,intimacy:5,livelyLevel:3,background:"最喜歡在家等你回來。",longMemory:"",avatarUrl:"",voice:{engine:"local",persona:"Vindemiatrix",style:"溫柔親暱",rate:.98,autoSpeak:false}},char_barista:{id:"char_barista",name:"張曉琪",color:"#f59e0b",relation:"咖啡廳店員",personality:"開朗直接愛開玩笑。",catchphrase:"哈哈、唷",userCallsign:"你",replyLength:2,intimacy:2,livelyLevel:4,background:"咖啡廳人氣店員。",longMemory:"",avatarUrl:"",voice:{engine:"local",persona:"Aoede",style:"開朗輕快",rate:1.05,autoSpeak:false}},char_friend:{id:"char_friend",name:"陳浩宇",color:"#3b82f6",relation:"死黨朋友",personality:"隨和愛吐槽，有局必到。",catchphrase:"靠北、真假",userCallsign:"欸",replyLength:2,intimacy:3,livelyLevel:4,background:"好哥們，沒受邀不會隨便去你家。",longMemory:"",avatarUrl:"",voice:{engine:"local",persona:"Puck",style:"隨性開朗",rate:1.05,autoSpeak:false}}},chatHistory:[{role:"system",text:"📍 v16 已載入（談生意可協商、選甲乙方、有人上門找投資）！點右上「👁️ 看畫面」可隱藏對話看動態場景"},{role:"model",charId:"char_gf",speakerName:"蘇語晴",text:"*窩在沙發抬頭看你* 終於回來啦？今天想待在家，還是去咖啡廳坐坐？"}]};}
+function defState(){return{provider:"auto",apiKey:"",groqKey:"",model:"gemini-3.5-flash-lite",autoTransition:true,confirmBeforeTransition:true,visualGenMode:"procedural",autoGenOnSwitch:false,aiParams:{temperature:.85,maxTokens:250,divergence:3,safetyLevel:"unrestricted",multiMode:"auto",humanLevel:3,splitMsgs:true,adultMode:false,autoChar:true,autoScene:true},customUrl:"",customKey:"",orKey:"",providerCooldown:{},appearance:{theme:"aurora",chatBg:"linear-gradient(160deg,#1e293b,#0f172a)",chatImg:"",blur:0,dim:26,bubbleAlpha:92,fontSize:14},demoMode:false,onboardSeen:false,ambient:{enabled:false,preset:"cafe",volume:55,customUrl:"",customName:""},editingCharId:"char_gf",activeCharIds:["char_gf"],currentActivityIndex:0,currentSceneIndex:0,activities:[{name:"居家陪伴",desc:"在家輕鬆相處"},{name:"喝咖啡聊天",desc:"邊喝咖啡邊聊天"},{name:"深夜談心",desc:"聊些真心話"}],scenes:[{id:"sc_home",name:"溫暖小家",description:"溫馨小家，燈光柔和安靜",residentIds:["char_gf"],visual:"warm_glow",videoUrl:"",videoName:"",aiImgSaved:false,videoSound:false},{id:"sc_cafe",name:"巷口咖啡廳",description:"午後咖啡廳，木桌上擺著熱拿鐵",residentIds:["char_barista","char_friend"],visual:"cafe_bokeh",videoUrl:"",videoName:"",aiImgSaved:false,videoSound:false},{id:"sc_lib",name:"學校圖書館",description:"安靜角落，窗外下著小雨",residentIds:["char_friend"],visual:"rain_window",videoUrl:"",videoName:"",aiImgSaved:false,videoSound:false}],characters:{char_gf:{id:"char_gf",name:"蘇語晴",color:"#ec4899",relation:"同居女朋友",personality:"溫柔體貼帶點黏人，偶爾吃醋撒嬌。",catchphrase:"欸、笨蛋",userCallsign:"寶貝",replyLength:2,intimacy:5,livelyLevel:3,background:"最喜歡在家等你回來。",longMemory:"",avatarUrl:"",voice:{engine:"local",persona:"Vindemiatrix",style:"溫柔親暱",rate:.98,autoSpeak:false}},char_barista:{id:"char_barista",name:"張曉琪",color:"#f59e0b",relation:"咖啡廳店員",personality:"開朗直接愛開玩笑。",catchphrase:"哈哈、唷",userCallsign:"你",replyLength:2,intimacy:2,livelyLevel:4,background:"咖啡廳人氣店員。",longMemory:"",avatarUrl:"",voice:{engine:"local",persona:"Aoede",style:"開朗輕快",rate:1.05,autoSpeak:false}},char_friend:{id:"char_friend",name:"陳浩宇",color:"#3b82f6",relation:"死黨朋友",personality:"隨和愛吐槽，有局必到。",catchphrase:"靠北、真假",userCallsign:"欸",replyLength:2,intimacy:3,livelyLevel:4,background:"好哥們，沒受邀不會隨便去你家。",longMemory:"",avatarUrl:"",voice:{engine:"local",persona:"Puck",style:"隨性開朗",rate:1.05,autoSpeak:false}}},chatHistory:[{role:"system",text:"📍 v17 已載入（談生意/找投資自動新增人物＋訊息，不加場景）！點右上「👁️ 看畫面」可隱藏對話看動態場景"},{role:"model",charId:"char_gf",speakerName:"蘇語晴",text:"*窩在沙發抬頭看你* 終於回來啦？今天想待在家，還是去咖啡廳坐坐？"}]};}
 function mergeState(p){const d=defState();if(!p||typeof p!=="object")return d;const m={...d,...p,aiParams:{...d.aiParams,...(p.aiParams||{})},appearance:{...d.appearance,...(p.appearance||{})},ambient:{...d.ambient,...(p.ambient||{})}};if(!m.characters||!Object.keys(m.characters).length)m.characters=d.characters;for(const c of Object.values(m.characters)){c.voice={engine:"local",persona:"Vindemiatrix",style:"",rate:1,autoSpeak:false,...(c.voice||{})};}if(!Array.isArray(m.scenes)||!m.scenes.length)m.scenes=d.scenes;if(!Array.isArray(m.activities)||!m.activities.length)m.activities=d.activities;if(!Array.isArray(m.chatHistory))m.chatHistory=d.chatHistory;if(!Array.isArray(m.activeCharIds))m.activeCharIds=[Object.keys(m.characters)[0]];m.activeCharIds=m.activeCharIds.filter(i=>m.characters[i]);if(!m.characters[m.editingCharId])m.editingCharId=Object.keys(m.characters)[0];if(!p.provider||p.provider==="gemini"||p.provider==="groq")m.provider="auto";m.providerCooldown=m.providerCooldown||{};m.currentSceneIndex=Math.min(Math.max(0,m.currentSceneIndex||0),m.scenes.length-1);m.currentActivityIndex=Math.min(Math.max(0,m.currentActivityIndex||0),m.activities.length-1);{const cur=m.scenes[m.currentSceneIndex],res=new Set((cur?.residentIds||[]).filter(i=>m.characters[i]));m.activeCharIds=m.activeCharIds.filter(id=>res.has(id)||!m.scenes.some(sc=>sc!==cur&&(sc.residentIds||[]).includes(id)));}ensureLife(m);return m;}
 function loadState(){try{const raw=localStorage.getItem(SK);if(raw){const o=JSON.parse(raw);if(o&&Array.isArray(o.books)&&o.books.length){booksMeta=o;const b=o.books.find(x=>x.id===o.activeId)||o.books[0];booksMeta.activeId=b.id;return applyGlobal(mergeState(b.state));}if(o&&o.characters){booksMeta={activeId:"book_1",books:[{id:"book_1",name:"第一本書",createdAt:Date.now(),state:o}]};return applyGlobal(mergeState(o));}}for(const k of[_sk13,"life_social_sim_pro_v12","life_social_sim_pro_v11","life_social_sim_pro_v10","life_social_sim_pro_v9","life_social_sim_pro_v8","life_social_sim_pro_v7","life_social_sim_pro_v6"]){const r=localStorage.getItem(k);if(r){const o=JSON.parse(r);booksMeta={activeId:"book_1",books:[{id:"book_1",name:"第一本書",createdAt:Date.now(),state:o}]};return applyGlobal(mergeState(o));}}}catch(e){}booksMeta={activeId:"book_1",books:[{id:"book_1",name:"第一本書",createdAt:Date.now(),state:null}]};return applyGlobal(defState());}
 let state=loadState();
@@ -363,7 +363,7 @@ function renderSceneAct(){
   Object.values(state.characters).forEach(c=>{const on=sc.residentIds.includes(c.id),b=document.createElement("button");b.type="button";b.className="chip"+(on?" sel":"");b.textContent=(on?"✓ ":"+ ")+c.name;b.onclick=()=>{if(sc.residentIds.includes(c.id))sc.residentIds=sc.residentIds.filter(x=>x!==c.id);else sc.residentIds.push(c.id);save();renderSceneAct();};rb.appendChild(b);});
   const ab=$("activityList");ab.innerHTML="";state.activities.forEach((a,i)=>{const b=document.createElement("button");b.type="button";b.className="chip"+(i===state.currentActivityIndex?" active":"");b.textContent=a.name;b.onclick=()=>{state.currentActivityIndex=i;save();renderSceneAct();updateHdr();};ab.appendChild(b);});
 }
-function updateHdr(){const ac=actChars(),s=curScn(),a=curAct(),st=$("headerAvatars");st.innerHTML="";ac.slice(0,4).forEach(c=>st.appendChild(mkAv(c,"av")));$("headerTitle").textContent=ac.length?ac.map(c=>c.name).join("、"):"只有你";$("headerSub").textContent=ac.length>1?`${ac.length} 人同時互動`:(ac[0]?.relation||"目前場景沒有其他人");$("sceneBannerText").textContent=`📍 ${s?.name||"場景"} · ${a?.name||"活動"} 🎬`;$("speedBadge").textContent=state.provider==="groq"?"🚀 Groq (v16)":`⚡ ${state.model} (v16)`;}
+function updateHdr(){const ac=actChars(),s=curScn(),a=curAct(),st=$("headerAvatars");st.innerHTML="";ac.slice(0,4).forEach(c=>st.appendChild(mkAv(c,"av")));$("headerTitle").textContent=ac.length?ac.map(c=>c.name).join("、"):"只有你";$("headerSub").textContent=ac.length>1?`${ac.length} 人同時互動`:(ac[0]?.relation||"目前場景沒有其他人");$("sceneBannerText").textContent=`📍 ${s?.name||"場景"} · ${a?.name||"活動"} 🎬`;$("speedBadge").textContent=state.provider==="groq"?"🚀 Groq (v16)":`⚡ ${state.model} (v17)`;}
 function syncChar(){const c=edChar();$("editingName").textContent=c.name||"";$("charName").value=c.name||"";$("charColor").value=c.color||"#6366f1";$("charRelation").value=c.relation||"";if($("charAge"))$("charAge").value=c.age||"";$("charBackground").value=c.background||"";$("avatarUrl").value=c.avatarUrl?.startsWith("data:")?"(已上傳)":(c.avatarUrl||"");$("charPersonality").value=c.personality||"";$("charCatchphrase").value=c.catchphrase||"";$("userCallsign").value=c.userCallsign||"";$("replyLength").value=c.replyLength??2;$("replyLenVal").textContent=["極短","中等","稍長"][(c.replyLength??2)-1];$("intimacy").value=c.intimacy??2;$("intimacyVal").textContent=["陌生","普通","友好","親密","極親密"][(c.intimacy??2)-1];$("livelyLevel").value=c.livelyLevel??3;$("livelyVal").textContent=["安靜","溫和","一般","活潑","熱情"][(c.livelyLevel??3)-1];$("longMemory").value=c.longMemory||"";const v=c.voice||{engine:"local",persona:"Vindemiatrix",style:"",rate:1,autoSpeak:false};$("voiceEngineSelect").value=v.engine||"local";$("voicePersonaSelect").value=v.persona||"Vindemiatrix";$("voiceStyleInput").value=v.style||"";$("rateRange").value=v.rate??1;$("rateVal").textContent=Number(v.rate??1).toFixed(2);$("autoSpeak").checked=!!v.autoSpeak;}
 function syncAmb(){const am=state.ambient;$("ambientToggle").checked=!!am.enabled;$("ambientVolRange").value=am.volume??55;$("ambientVolVal").textContent=`${am.volume??55}%`;$("customAudioUrl").value=am.customUrl||"";$("customAudioStatus").textContent=am.customName?`已存：${am.customName}`:"尚未上傳";document.querySelectorAll("#ambientPresetChips .chip").forEach(c=>c.classList.toggle("sel",c.dataset.amb===am.preset));const p=$("quickAmbientBtn");p.classList.toggle("amb-on",!!am.enabled);p.textContent=am.enabled?`🔊 ${AN[am.preset]||"音效"}`:"🔇 音效";}
 function syncApp(){const ap=state.appearance;$("chatBgUrl").value=ap.chatImg?.startsWith("data:")?"(已上傳)":(ap.chatImg||"");$("bgBlurRange").value=ap.blur??0;$("bgBlurVal").textContent=`${ap.blur??0}px`;$("bgDimRange").value=ap.dim??26;$("bgDimVal").textContent=`${ap.dim??26}%`;$("bubbleAlphaRange").value=ap.bubbleAlpha??92;$("bubbleAlphaVal").textContent=`${ap.bubbleAlpha??92}%`;$("fontSizeRange").value=ap.fontSize??14;$("fontSizeVal").textContent=`${ap.fontSize??14}px`;document.querySelectorAll("#themeChips .chip").forEach(c=>c.classList.toggle("sel",c.dataset.theme===ap.theme));document.querySelectorAll("#bgPresetChips .chip").forEach(c=>c.classList.toggle("sel",!ap.chatImg&&c.dataset.bg===ap.chatBg));applyApp();}
@@ -825,11 +825,22 @@ const th=dmThread(cid);th.push({role:"user",text:t,ts:Date.now(),read:false});
 save();renderDmChat();
 dmSending=true;const ty=$("dmTyping");if(ty)ty.style.display="block";
 let reply="";
+// v17：跟談判對象傳訊息，出價就直接協商，進度同步合約
+const negDoc=state.docs.find(d=>d.status==="pending"&&d.neg&&d.neg.status!=="broken"&&(d.partyCharId===cid||d.party===c.name));
+const amtM=t.match(/(\d+(?:\.\d+)?)\s*萬/)||t.match(/\$?\s*(\d{3,})/);
+const shrM=t.match(/(\d{1,2})\s*%/);
+if(negDoc&&(amtM||shrM)&&/出|給|拿|%|萬|塊|元|\$/.test(t)){
+const amt=amtM?(t.includes("萬")&&amtM[0].includes("萬")?Math.round(parseFloat(amtM[1])*10000):parseInt(amtM[1],10)):negDoc.amount;
+const myShare=shrM?parseInt(shrM[1],10):null;
+const r=negotiateRound(negDoc.id,{amount:amt,share:myShare==null?negDoc.share:(negDoc.userRole==="B"?myShare:100-myShare)});
+if(r){if(ty)ty.style.display="none";dmSending=false;
+th.forEach(m=>{if(m.role==="user")m.read=true;});
+save();renderDmChat();renderDmList();return true;}}
 const hasKey=((state.groqKey||state.apiKey||state.orKey||state.customKey)||"").trim();
 try{
 if(state.demoMode&&!hasKey){await new Promise(r=>setTimeout(r,600));reply=`（笑）嗯嗯，我有看到。填了 Key 我就會真的回你訊息喔。`;}
 else{
-const sys=sysPrm(cid)+`\n【傳訊息】這是手機一對一訊息，不是面對面。像真人傳訊息：短句、口語，可以連傳兩三則短的（每行一則）。不要寫「${c.name}：」開頭，直接寫訊息內容。`;
+const sys=sysPrm(cid)+(negDoc?`\n你正在跟使用者協商「${negDoc.project}」：甲方 ${negDoc.partyA}／乙方 ${negDoc.partyB}，目前條件 $${negDoc.amount}、乙方 ${negDoc.share}%、${negDoc.termMonths} 個月，已談 ${negDoc.neg.round} 輪。照人設談，會還價會讓步，不要洩底線，短句口語。`:"")+`\n【傳訊息】這是手機一對一訊息，不是面對面。像真人傳訊息：短句、口語，可以連傳兩三則短的（每行一則）。不要寫「${c.name}：」開頭，直接寫訊息內容。`;
 const raw=await stAI(cid,false,()=>{},{system:sys,history:th.slice(-20)});
 reply=cleanHuman(raw).replace(new RegExp(`^${c.name}\\s*[:：]\\s*`,""),"").trim();
 }
@@ -841,7 +852,7 @@ const lines=reply.split(/\n+/).map(x=>x.trim()).filter(Boolean).slice(0,3);
 save();renderDmChat();renderDmList();
 return true;
 }
-// ===== 合約文件 v16：協商談判/商議內容/甲乙方/上門找投資 =====
+// ===== 合約文件 v17：協商/甲乙方/上門找投資＋自動新增人物與訊息（不加場景） =====
 const DOC_TYPES={business:{label:"🤝 談生意合約",dir:-1,terms:"雙方合作經營，收益依約定比例分配。"},
 loan:{label:"💰 借款合約",dir:1,terms:"甲方借予乙方下列金額，乙方應於期限內償還。"},
 coop:{label:"📑 合作合約",dir:-1,terms:"雙方共同投入執行合作項目，盈虧共擔。"},
@@ -861,29 +872,67 @@ DOC_TYPES[doc.type]?.terms||""].join("\n");}
 function docDir(doc){ // 金錢流向：+ 入帳 - 支付（以使用者為準）
 if(doc.type==="loan"||doc.type==="invest")return doc.userRole==="B"?1:-1;
 return -1;} // 生意/合作：使用者投入合作金
+
+const BIZ_NAME_POOL=[["周老闆","生意人","精明直接，談條件不含糊"],["王經理","公司經理","沉穩老江湖，數字算得很細"],["李姐","創業前輩","溫柔大方，眼光準、好說話"],["鄭先生","投資人","強勢精明，條件談得很細"],["阿凱","創業者","熱血隨和，想找人一起拚"],["許董","企業主","沉穩大方，出手乾脆"]];
+const BIZ_COLORS=["#f59e0b","#10b981","#6366f1","#ef4444","#06b6d4","#a855f7"];
+function ensureBizChar(name,info={}){
+ensureLife(state);
+let c=name?Object.values(state.characters).find(x=>x.name===name):null;
+if(c){dmThread(c.id);return{char:c,created:false};}
+if(!name){const fresh=BIZ_NAME_POOL.filter(x=>!Object.values(state.characters).some(y=>y.name===x[0]));
+const pick=fresh.length?fresh[Math.floor(Math.random()*fresh.length)]:[BIZ_NAME_POOL[Math.floor(Math.random()*BIZ_NAME_POOL.length)][0]+Math.floor(Math.random()*90+10),"生意人","精明直接，談條件不含糊"];
+name=pick[0];info.relation=info.relation||pick[1];info.personality=info.personality||pick[2];}
+const project=info.project||"合作項目";
+const company=info.company||(project.replace(/(攤|店|行|工作室|品牌|加盟)$/,"")+"企業");
+const id="char_biz_"+Date.now()+"_"+Math.floor(Math.random()*999);
+c={id,name,color:BIZ_COLORS[Object.keys(state.characters).length%BIZ_COLORS.length],
+relation:info.relation||"生意夥伴",company,
+personality:info.personality||"精明直接，談生意不拖泥帶水，會還價也會讓步。",
+catchphrase:"",userCallsign:"你",replyLength:2,intimacy:2,livelyLevel:3,
+background:info.background||`${company}的${info.relation||"生意夥伴"}，這次來談「${project}」。談生意照人設來，不跳針。`,
+longMemory:info.longMemory||`[自動] 因談「${project}」認識，${company}。`,avatarUrl:"",
+voice:{engine:"local",persona:"Umbriel",style:"自然",rate:1,autoSpeak:false}};
+state.characters[id]=c;
+const th=dmThread(id);
+th.push({role:"model",charId:id,speakerName:name,text:info.intro||`你好，我是${name}，${company}的。想跟你談「${project}」，有空聊聊嗎？`,ts:Date.now(),read:false});
+state.dmUnread[id]=(state.dmUnread[id]||0)+1;
+state.chatHistory.push({role:"system",text:`👤 自動新增人物：${name}（${c.relation}・${company}），訊息裡也能跟他聊。沒見面他不會自己進場。`});
+return{char:c,created:true};}
+function dmMirror(doc,texts){
+const c=doc.partyCharId?state.characters[doc.partyCharId]:Object.values(state.characters).find(x=>x.name===doc.party);
+if(!c)return;const th=dmThread(c.id);
+(texts||[]).forEach(t=>th.push({role:"model",charId:c.id,speakerName:c.name,text:t,ts:Date.now(),read:false}));
+if(currentDmId!==c.id)state.dmUnread[c.id]=(state.dmUnread[c.id]||0)+(texts||[]).length;
+}
 function createDoc(type,opts={}){
 ensureLife(state);const meta=DOC_TYPES[type]||DOC_TYPES.coop;
-const party=opts.party||actChars()[0]?.name||"對方";
+const project0=opts.project||PROJECT_POOL[Math.floor(Math.random()*PROJECT_POOL.length)];
+// v17：談生意/簽合約自動新增人物（+DM），場景不加、不動
+const biz=ensureBizChar(opts.party||null,{relation:opts.relation,personality:opts.personality,company:opts.company,project:project0,background:opts.background,intro:opts.intro});
+const party=biz.char.name;
 const amount=Math.max(0,Math.round(opts.amount||(5000+Math.floor(Math.random()*10)*2000)));
 const userRole=opts.userRole||(type==="invest"?"B":"A");
 const doc={id:"doc_"+Date.now()+"_"+Math.floor(Math.random()*999),type,title:meta.label.replace(/^\S+\s/,""),
 party,amount,share:opts.share??(type==="invest"?30:50),termMonths:opts.termMonths||12,
 penalty:opts.penalty||Math.round(amount*.2),
-project:opts.project||PROJECT_POOL[Math.floor(Math.random()*PROJECT_POOL.length)],
+project:project0,partyCharId:biz.char.id,
 dutiesA:opts.dutiesA||"出資、拍板決策",dutiesB:opts.dutiesB||"負責執行、營運與回報進度",
 userRole,partyA:userRole==="A"?meName():party,partyB:userRole==="B"?meName():party,
 status:"pending",negotiated:false,signature:"",createdAt:Date.now(),
 neg:{round:0,status:"open",floorAmount:Math.round(amount*(1-flexOf(party)*.7)),floorShare:Math.max(5,(opts.share??30)-15),concessions:[],log:[],theirOffer:{amount,share:opts.share??(type==="invest"?30:50)}}};
 doc.dir=docDir(doc);doc.terms=buildTerms(doc);
 doc.neg.log.push({who:party,text:`${doc.project}，我開 $${amount}，你拿 ${doc.share}%，${doc.termMonths} 個月。你覺得呢？`});
-state.docs.unshift(doc);save();renderDocs();
+state.docs.unshift(doc);
+if(opts.enter!==false&&!state.activeCharIds.includes(biz.char.id))state.activeCharIds.push(biz.char.id); // 見面談才進目前場景，不新增場景
+save();renderDocs();renderDmList();
 return doc;}
 function startNegotiation(type,opts={}){
 const doc=createDoc(type,opts);
 state.chatHistory.push({role:"system",text:`🤝 開始協商「${doc.title}」：${doc.project}｜甲方 ${doc.partyA}／乙方 ${doc.partyB}｜對方開價 $${doc.amount}、你 ${doc.share}%`});
 const c=Object.values(state.characters).find(x=>x.name===doc.party);
 if(c&&state.activeCharIds.includes(c.id))state.chatHistory.push({role:"model",charId:c.id,speakerName:c.name,text:doc.neg.log[0].text});
-save();renderMsgs();renderDocs();return doc;}
+dmMirror(doc,[doc.neg.log[0].text]);
+save();renderMsgs();renderDocs();renderDmList();return doc;}
 function activeNegotiation(){ensureLife(state);return state.docs.find(d=>d.status==="pending"&&d.neg&&d.neg.status==="open")||null;}
 function negotiateRound(id,offer={}){
 const doc=state.docs.find(d=>d.id===id);if(!doc||doc.status!=="pending")return null;
@@ -922,7 +971,8 @@ doc.dir=docDir(doc);doc.terms=buildTerms(doc);
 lines.forEach(t=>neg.log.push({who:doc.party,text:t}));
 const c=Object.values(state.characters).find(x=>x.name===doc.party);
 if(c&&state.activeCharIds.includes(c.id))lines.forEach(t=>state.chatHistory.push({role:"model",charId:c.id,speakerName:c.name,text:t}));
-save();renderDocs();renderMsgs();
+dmMirror(doc,lines);
+save();renderDocs();renderMsgs();renderDmList();
 return{agreed:neg.status==="agreed",stalemate:neg.status==="stalemate",counter:{amount:doc.amount,share:doc.share},round:neg.round,lines,doc};}
 function discussProject(id,changes={},quiet=false){
 const doc=state.docs.find(d=>d.id===id);if(!doc||doc.status!=="pending")return null;
@@ -936,8 +986,8 @@ if(doc.neg)doc.neg.log.push({who:meName(),text:`商議內容：做「${doc.proje
 if(!quiet){const c=Object.values(state.characters).find(x=>x.name===doc.party);
 const line=before!==doc.project?`改做${doc.project}喔…也行，我覺得可以試`:`好，分工就這樣寫進合約`;
 if(doc.neg)doc.neg.log.push({who:doc.party,text:line});
-if(c&&state.activeCharIds.includes(c.id))state.chatHistory.push({role:"model",charId:c.id,speakerName:c.name,text:line});}
-save();renderDocs();renderMsgs();return doc;}
+if(c&&state.activeCharIds.includes(c.id))state.chatHistory.push({role:"model",charId:c.id,speakerName:c.name,text:line});dmMirror(doc,[line]);}
+save();renderDocs();renderMsgs();renderDmList();return doc;}
 function chooseParties(id,userRole){
 const doc=state.docs.find(d=>d.id===id);if(!doc||doc.status!=="pending")return null;
 if(userRole!=="A"&&userRole!=="B")return null;
@@ -959,10 +1009,13 @@ const myShare=doc.userRole==="B"?(doc.share??50):100-(doc.share??50);
 state.life.shares[doc.project]=myShare;
 state.life.assets.push(`${doc.project} ${myShare}%（${doc.title}）`);
 state.chatHistory.push({role:"system",text:`✍️ 簽了「${doc.title}」甲方 ${doc.partyA}／乙方 ${doc.partyB}｜${doc.project}｜${delta>=0?"+":"-"}$${Math.abs(delta)}，剩 $${state.life.money}｜你持有 ${myShare}%`});
+dmMirror(doc,[`簽好了，「${doc.project}」就照合約走，合作愉快`]);
 save();renderV14();renderMsgs();return true;}
 function rejectDoc(id){const doc=state.docs.find(d=>d.id===id);if(!doc||doc.status!=="pending")return false;
 doc.status="rejected";if(doc.neg)doc.neg.status="broken";
-state.chatHistory.push({role:"system",text:`📄 拒絕了「${doc.title}」，沒簽`});save();renderDocs();renderMsgs();return true;}
+state.chatHistory.push({role:"system",text:`📄 拒絕了「${doc.title}」，沒簽`});
+dmMirror(doc,[`好，這次先不簽。之後想談再找我`]);
+save();renderDocs();renderMsgs();renderDmList();return true;}
 function negotiateDoc(id,proposed){const r=negotiateRound(id,{amount:proposed});return r?r.counter.amount:false;}
 function negotiationPrompt(){
 const doc=activeNegotiation();if(!doc)return"";
@@ -980,23 +1033,27 @@ if(!force&&(L.day-v.lastDay<2||Math.random()>0.10+fame*0.03))return false;
 const pool=VISITOR_POOL[Math.floor(Math.random()*VISITOR_POOL.length)];
 const project=PROJECT_POOL[Math.floor(Math.random()*PROJECT_POOL.length)];
 const amount=(5+Math.floor(Math.random()*20))*2000;
-v.pending={name:pool[0],relation:pool[1],personality:pool[2],project,amount,share:20+Math.floor(Math.random()*25),day:L.day};
+const share0=20+Math.floor(Math.random()*25);
+// v17：上門找投資的人立刻自動新增人物＋DM，但沒見面不進場、場景不加
+const biz=ensureBizChar(pool[0],{relation:pool[1],personality:pool[2],project,
+background:`上門來談「${project}」投資，帶 $${amount} 來。`,
+intro:`你好，我是${pool[0]}。想找你談「${project}」投資，我帶 $${amount}，想拿 ${share0}%。有空見面聊嗎？訊息裡先聊也可以`});
+v.pending={name:biz.char.name,charId:biz.char.id,relation:pool[1],personality:pool[2],project,amount,share:share0,day:L.day};
 v.lastDay=L.day;
 state.chatHistory.push({role:"system",text:`🔔 有人上門找你談投資：${pool[0]}（${pool[1]}）想談「${project}」，帶 $${amount} 來。要見他嗎？到文件頁按「見面談」或「婉拒」，他不會自己進場。`});
-save();renderMsgs();renderDocs();toast(`🔔 ${pool[0]} 上門找投資`);return true;}
+save();renderMsgs();renderDocs();renderDmList();toast(`🔔 ${pool[0]} 上門找投資`);return true;}
 function acceptInvestorVisit(){
 ensureLife(state);const v=state.investorVisits;if(!v.pending)return null;
 const p=v.pending;v.pending=null;
-let c=Object.values(state.characters).find(x=>x.name===p.name);
-if(!c){const id="char_inv_"+Date.now();c={id,name:p.name,color:"#f59e0b",relation:p.relation,personality:p.personality,catchphrase:"",userCallsign:"你",replyLength:2,intimacy:2,livelyLevel:3,background:`上門來談「${p.project}」投資。`,longMemory:"",avatarUrl:"",voice:{engine:"local",persona:"Umbriel",style:"自然",rate:1,autoSpeak:false}};state.characters[id]=c;}
+const c=ensureBizChar(p.name,{relation:p.relation,personality:p.personality,project:p.project}).char;
 if(!state.activeCharIds.includes(c.id))state.activeCharIds.push(c.id); // 用戶同意見面才進場
 state.chatHistory.push({role:"system",text:`🚪 你同意見面，${p.name} 進來談「${p.project}」`});
 const doc=startNegotiation("invest",{party:p.name,project:p.project,amount:p.amount,share:p.share,userRole:"B"});
 save();renderAll();return doc;}
 function declineInvestorVisit(){
 ensureLife(state);const v=state.investorVisits;if(!v.pending)return false;
-state.chatHistory.push({role:"system",text:`🙏 你婉拒了 ${v.pending.name} 的投資邀約，他沒進場`});
-v.pending=null;save();renderMsgs();renderDocs();return true;}
+state.chatHistory.push({role:"system",text:`🙏 你婉拒了 ${v.pending.name} 的投資邀約，他沒進場。人物和訊息還在，之後想談可以傳訊息給他`});
+v.pending=null;save();renderMsgs();renderDocs();renderDmList();return true;}
 // ===== 書架多存檔 =====
 function listBooks(){return booksMeta?booksMeta.books:[];}
 function createBook(name){
