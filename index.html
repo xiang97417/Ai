@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes"/>
 <meta name="mobile-web-app-capable" content="yes"/>
 <link rel="manifest" href="manifest.json"/>
-<title>沉浸式人際劇場 v17</title>
+<title>沉浸式人際劇場 v18</title>
 <style>
 :root{--ac:#6366f1;--ac2:#ec4899;--soft:rgba(99,102,241,.14);--out:linear-gradient(135deg,#0f172a,#1e1b4b,#312e81);--cbg:linear-gradient(160deg,#1e293b,#0f172a);--cimg:none;--blur:0px;--dim:rgba(15,23,42,.26);--ba:.92}
 *{box-sizing:border-box}
@@ -109,13 +109,13 @@ body{margin:0;padding-bottom:env(safe-area-inset-bottom);font-family:-apple-syst
   <div class="stage" id="stageArea"><div id="messagesList" style="display:flex;flex-direction:column;gap:12px"></div><div id="streamingArea" style="display:flex;flex-direction:column;gap:12px"></div></div>
   <div class="cfm" id="confirmBar"><div style="font-size:13px;line-height:1.45" id="confirmText"></div><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn gl sm" id="confirmNoBtn" type="button">❌ 留在原地</button><button class="btn sm" id="confirmYesBtn" type="button">✅ 確認切換</button></div></div>
   <div class="comp-wrap">
-    <div class="ctools"><select id="speakerTargetSelect"><option value="auto">✨ 全體自由互動</option></select><button class="btn gl sm" id="continueBtn" type="button">🎬 繼續</button><button class="btn gl sm" id="lifeNavBtn" type="button">🏠 生活</button><button class="btn gl sm" id="dmNavBtn" type="button">💬 訊息</button><button class="btn gl sm" id="docNavBtn" type="button">📄 文件</button><span id="speedBadge" style="font-size:11px;color:#cbd5e1;margin-left:auto">v17</span></div>
+    <div class="ctools"><select id="speakerTargetSelect"><option value="auto">✨ 全體自由互動</option></select><button class="btn gl sm" id="continueBtn" type="button">🎬 繼續</button><button class="btn gl sm" id="lifeNavBtn" type="button">🏠 生活</button><button class="btn gl sm" id="dmNavBtn" type="button">💬 訊息</button><button class="btn gl sm" id="docNavBtn" type="button">📄 文件</button><span id="speedBadge" style="font-size:11px;color:#cbd5e1;margin-left:auto">v18</span></div>
     <form class="comp" id="chatForm"><button class="btn gl" id="micBtn" type="button">🎙️</button><input type="text" id="userInput" placeholder="聊天，或打「吃飯」「上班」「約她去咖啡廳」..." autocomplete="off"/><button class="btn" id="sendBtn" type="submit">送出</button><button class="btn stp" id="stopBtn" type="button" style="display:none">⏹ 停止</button></form>
   </div>
 </main>
 <div class="dbk" id="drawerBackdrop"></div>
 <aside class="drw" id="settingsDrawer">
-  <div class="dhdr"><span>⚙️ 劇場設定 (v17)</span><button class="btn sec sm" id="closeDrawerBtn" type="button">✕ 收起</button></div>
+  <div class="dhdr"><span>⚙️ 劇場設定 (v18)</span><button class="btn sec sm" id="closeDrawerBtn" type="button">✕ 收起</button></div>
   <div class="dtabs"><button class="tbtn active" data-tab="cast">👥 角色</button><button class="tbtn" data-tab="me">🧑 身份</button><button class="tbtn" data-tab="life">🏠 生活</button><button class="tbtn" data-tab="msg">💬 訊息</button><button class="tbtn" data-tab="doc">📄 文件</button><button class="tbtn" data-tab="scene">🎬 場景</button><button class="tbtn" data-tab="book">📚 書架</button><button class="tbtn" data-tab="ambient">🔊 背景音</button><button class="tbtn" data-tab="bg">🎨 外觀</button><button class="tbtn" data-tab="ai">⚡ AI</button></div>
   <div class="dbody">
     <section class="pane active" id="tab-cast">
@@ -211,7 +211,7 @@ const SK="life_social_sim_pro_v14",SK_GLOBAL=SK+"_global",GLOBAL_KEYS=["provider
 const VP=[{id:"Vindemiatrix",l:"👩 溫柔氣質女聲",g:"F",p:1.06,r:.96},{id:"Leda",l:"👧 元氣青春少女",g:"F",p:1.18,r:1.06},{id:"Aoede",l:"👩 輕快開朗女聲",g:"F",p:1.1,r:1.04},{id:"Kore",l:"👩 知性成熟御姐",g:"F",p:.96,r:.98},{id:"Sulafat",l:"👩 溫暖大姊姊",g:"F",p:1,r:.95},{id:"Despina",l:"👧 軟萌柔順女聲",g:"F",p:1.14,r:.94},{id:"Charon",l:"👨 沉穩磁性男聲",g:"M",p:.85,r:.96},{id:"Enceladus",l:"👨 低沉氣音男聲",g:"M",p:.82,r:.9},{id:"Puck",l:"🧑 陽光開朗少年",g:"M",p:1.02,r:1.08},{id:"Umbriel",l:"👨 溫和暖男聲線",g:"M",p:.92,r:.98},{id:"Fenrir",l:"👨 熱血張力男聲",g:"M",p:.9,r:1.05},{id:"Orus",l:"👨 冷峻霸氣男聲",g:"M",p:.78,r:.95}];
 const AN={cafe:"☕ 咖啡廳",rain:"🌧️ 雨夜",fire:"🔥 暖爐",night:"🌙 深夜風",intimate:"💓 心跳呼吸",ocean:"🌊 海浪",custom:"🎵 自訂"};
 const TH={aurora:{ac:"#6366f1",ac2:"#ec4899",out:"linear-gradient(135deg,#0f172a,#1e1b4b,#312e81)"},sakura:{ac:"#ec4899",ac2:"#f43f5e",out:"linear-gradient(135deg,#4c0519,#831843,#be185d)"},sunset:{ac:"#f97316",ac2:"#e11d48",out:"linear-gradient(135deg,#431407,#7c2d12,#9f1239)"},forest:{ac:"#10b981",ac2:"#0ea5e9",out:"linear-gradient(135deg,#022c22,#064e3b,#0c4a6e)"},neon:{ac:"#06b6d4",ac2:"#a855f7",out:"linear-gradient(135deg,#020617,#1e1b4b,#083344)"}};
-function defState(){return{provider:"auto",apiKey:"",groqKey:"",model:"gemini-3.5-flash-lite",autoTransition:true,confirmBeforeTransition:true,visualGenMode:"procedural",autoGenOnSwitch:false,aiParams:{temperature:.85,maxTokens:250,divergence:3,safetyLevel:"unrestricted",multiMode:"auto",humanLevel:3,splitMsgs:true,adultMode:false,autoChar:true,autoScene:true},customUrl:"",customKey:"",orKey:"",providerCooldown:{},appearance:{theme:"aurora",chatBg:"linear-gradient(160deg,#1e293b,#0f172a)",chatImg:"",blur:0,dim:26,bubbleAlpha:92,fontSize:14},demoMode:false,onboardSeen:false,ambient:{enabled:false,preset:"cafe",volume:55,customUrl:"",customName:""},editingCharId:"char_gf",activeCharIds:["char_gf"],currentActivityIndex:0,currentSceneIndex:0,activities:[{name:"居家陪伴",desc:"在家輕鬆相處"},{name:"喝咖啡聊天",desc:"邊喝咖啡邊聊天"},{name:"深夜談心",desc:"聊些真心話"}],scenes:[{id:"sc_home",name:"溫暖小家",description:"溫馨小家，燈光柔和安靜",residentIds:["char_gf"],visual:"warm_glow",videoUrl:"",videoName:"",aiImgSaved:false,videoSound:false},{id:"sc_cafe",name:"巷口咖啡廳",description:"午後咖啡廳，木桌上擺著熱拿鐵",residentIds:["char_barista","char_friend"],visual:"cafe_bokeh",videoUrl:"",videoName:"",aiImgSaved:false,videoSound:false},{id:"sc_lib",name:"學校圖書館",description:"安靜角落，窗外下著小雨",residentIds:["char_friend"],visual:"rain_window",videoUrl:"",videoName:"",aiImgSaved:false,videoSound:false}],characters:{char_gf:{id:"char_gf",name:"蘇語晴",color:"#ec4899",relation:"同居女朋友",personality:"溫柔體貼帶點黏人，偶爾吃醋撒嬌。",catchphrase:"欸、笨蛋",userCallsign:"寶貝",replyLength:2,intimacy:5,livelyLevel:3,background:"最喜歡在家等你回來。",longMemory:"",avatarUrl:"",voice:{engine:"local",persona:"Vindemiatrix",style:"溫柔親暱",rate:.98,autoSpeak:false}},char_barista:{id:"char_barista",name:"張曉琪",color:"#f59e0b",relation:"咖啡廳店員",personality:"開朗直接愛開玩笑。",catchphrase:"哈哈、唷",userCallsign:"你",replyLength:2,intimacy:2,livelyLevel:4,background:"咖啡廳人氣店員。",longMemory:"",avatarUrl:"",voice:{engine:"local",persona:"Aoede",style:"開朗輕快",rate:1.05,autoSpeak:false}},char_friend:{id:"char_friend",name:"陳浩宇",color:"#3b82f6",relation:"死黨朋友",personality:"隨和愛吐槽，有局必到。",catchphrase:"靠北、真假",userCallsign:"欸",replyLength:2,intimacy:3,livelyLevel:4,background:"好哥們，沒受邀不會隨便去你家。",longMemory:"",avatarUrl:"",voice:{engine:"local",persona:"Puck",style:"隨性開朗",rate:1.05,autoSpeak:false}}},chatHistory:[{role:"system",text:"📍 v17 已載入（談生意/找投資自動新增人物＋訊息，不加場景）！點右上「👁️ 看畫面」可隱藏對話看動態場景"},{role:"model",charId:"char_gf",speakerName:"蘇語晴",text:"*窩在沙發抬頭看你* 終於回來啦？今天想待在家，還是去咖啡廳坐坐？"}]};}
+function defState(){return{provider:"auto",apiKey:"",groqKey:"",model:"gemini-3.5-flash-lite",autoTransition:true,confirmBeforeTransition:true,visualGenMode:"procedural",autoGenOnSwitch:false,aiParams:{temperature:.85,maxTokens:250,divergence:3,safetyLevel:"unrestricted",multiMode:"auto",humanLevel:3,splitMsgs:true,adultMode:false,autoChar:true,autoScene:true},customUrl:"",customKey:"",orKey:"",providerCooldown:{},appearance:{theme:"aurora",chatBg:"linear-gradient(160deg,#1e293b,#0f172a)",chatImg:"",blur:0,dim:26,bubbleAlpha:92,fontSize:14},demoMode:false,onboardSeen:false,ambient:{enabled:false,preset:"cafe",volume:55,customUrl:"",customName:""},editingCharId:"char_gf",activeCharIds:["char_gf"],currentActivityIndex:0,currentSceneIndex:0,activities:[{name:"居家陪伴",desc:"在家輕鬆相處"},{name:"喝咖啡聊天",desc:"邊喝咖啡邊聊天"},{name:"深夜談心",desc:"聊些真心話"}],scenes:[{id:"sc_home",name:"溫暖小家",description:"溫馨小家，燈光柔和安靜",residentIds:["char_gf"],visual:"warm_glow",videoUrl:"",videoName:"",aiImgSaved:false,videoSound:false},{id:"sc_cafe",name:"巷口咖啡廳",description:"午後咖啡廳，木桌上擺著熱拿鐵",residentIds:["char_barista","char_friend"],visual:"cafe_bokeh",videoUrl:"",videoName:"",aiImgSaved:false,videoSound:false},{id:"sc_lib",name:"學校圖書館",description:"安靜角落，窗外下著小雨",residentIds:["char_friend"],visual:"rain_window",videoUrl:"",videoName:"",aiImgSaved:false,videoSound:false}],characters:{char_gf:{id:"char_gf",name:"蘇語晴",color:"#ec4899",relation:"同居女朋友",personality:"溫柔體貼帶點黏人，偶爾吃醋撒嬌。",catchphrase:"欸、笨蛋",userCallsign:"寶貝",replyLength:2,intimacy:5,livelyLevel:3,background:"最喜歡在家等你回來。",longMemory:"",avatarUrl:"",voice:{engine:"local",persona:"Vindemiatrix",style:"溫柔親暱",rate:.98,autoSpeak:false}},char_barista:{id:"char_barista",name:"張曉琪",color:"#f59e0b",relation:"咖啡廳店員",personality:"開朗直接愛開玩笑。",catchphrase:"哈哈、唷",userCallsign:"你",replyLength:2,intimacy:2,livelyLevel:4,background:"咖啡廳人氣店員。",longMemory:"",avatarUrl:"",voice:{engine:"local",persona:"Aoede",style:"開朗輕快",rate:1.05,autoSpeak:false}},char_friend:{id:"char_friend",name:"陳浩宇",color:"#3b82f6",relation:"死黨朋友",personality:"隨和愛吐槽，有局必到。",catchphrase:"靠北、真假",userCallsign:"欸",replyLength:2,intimacy:3,livelyLevel:4,background:"好哥們，沒受邀不會隨便去你家。",longMemory:"",avatarUrl:"",voice:{engine:"local",persona:"Puck",style:"隨性開朗",rate:1.05,autoSpeak:false}}},chatHistory:[{role:"system",text:"📍 v18 已載入（訊息真人化、文件訊息同步、談判合約比照現實）！點右上「👁️ 看畫面」可隱藏對話看動態場景"},{role:"model",charId:"char_gf",speakerName:"蘇語晴",text:"*窩在沙發抬頭看你* 終於回來啦？今天想待在家，還是去咖啡廳坐坐？"}]};}
 function mergeState(p){const d=defState();if(!p||typeof p!=="object")return d;const m={...d,...p,aiParams:{...d.aiParams,...(p.aiParams||{})},appearance:{...d.appearance,...(p.appearance||{})},ambient:{...d.ambient,...(p.ambient||{})}};if(!m.characters||!Object.keys(m.characters).length)m.characters=d.characters;for(const c of Object.values(m.characters)){c.voice={engine:"local",persona:"Vindemiatrix",style:"",rate:1,autoSpeak:false,...(c.voice||{})};}if(!Array.isArray(m.scenes)||!m.scenes.length)m.scenes=d.scenes;if(!Array.isArray(m.activities)||!m.activities.length)m.activities=d.activities;if(!Array.isArray(m.chatHistory))m.chatHistory=d.chatHistory;if(!Array.isArray(m.activeCharIds))m.activeCharIds=[Object.keys(m.characters)[0]];m.activeCharIds=m.activeCharIds.filter(i=>m.characters[i]);if(!m.characters[m.editingCharId])m.editingCharId=Object.keys(m.characters)[0];if(!p.provider||p.provider==="gemini"||p.provider==="groq")m.provider="auto";m.providerCooldown=m.providerCooldown||{};m.currentSceneIndex=Math.min(Math.max(0,m.currentSceneIndex||0),m.scenes.length-1);m.currentActivityIndex=Math.min(Math.max(0,m.currentActivityIndex||0),m.activities.length-1);{const cur=m.scenes[m.currentSceneIndex],res=new Set((cur?.residentIds||[]).filter(i=>m.characters[i]));m.activeCharIds=m.activeCharIds.filter(id=>res.has(id)||!m.scenes.some(sc=>sc!==cur&&(sc.residentIds||[]).includes(id)));}ensureLife(m);return m;}
 function loadState(){try{const raw=localStorage.getItem(SK);if(raw){const o=JSON.parse(raw);if(o&&Array.isArray(o.books)&&o.books.length){booksMeta=o;const b=o.books.find(x=>x.id===o.activeId)||o.books[0];booksMeta.activeId=b.id;return applyGlobal(mergeState(b.state));}if(o&&o.characters){booksMeta={activeId:"book_1",books:[{id:"book_1",name:"第一本書",createdAt:Date.now(),state:o}]};return applyGlobal(mergeState(o));}}for(const k of[_sk13,"life_social_sim_pro_v12","life_social_sim_pro_v11","life_social_sim_pro_v10","life_social_sim_pro_v9","life_social_sim_pro_v8","life_social_sim_pro_v7","life_social_sim_pro_v6"]){const r=localStorage.getItem(k);if(r){const o=JSON.parse(r);booksMeta={activeId:"book_1",books:[{id:"book_1",name:"第一本書",createdAt:Date.now(),state:o}]};return applyGlobal(mergeState(o));}}}catch(e){}booksMeta={activeId:"book_1",books:[{id:"book_1",name:"第一本書",createdAt:Date.now(),state:null}]};return applyGlobal(defState());}
 let state=loadState();
@@ -363,7 +363,7 @@ function renderSceneAct(){
   Object.values(state.characters).forEach(c=>{const on=sc.residentIds.includes(c.id),b=document.createElement("button");b.type="button";b.className="chip"+(on?" sel":"");b.textContent=(on?"✓ ":"+ ")+c.name;b.onclick=()=>{if(sc.residentIds.includes(c.id))sc.residentIds=sc.residentIds.filter(x=>x!==c.id);else sc.residentIds.push(c.id);save();renderSceneAct();};rb.appendChild(b);});
   const ab=$("activityList");ab.innerHTML="";state.activities.forEach((a,i)=>{const b=document.createElement("button");b.type="button";b.className="chip"+(i===state.currentActivityIndex?" active":"");b.textContent=a.name;b.onclick=()=>{state.currentActivityIndex=i;save();renderSceneAct();updateHdr();};ab.appendChild(b);});
 }
-function updateHdr(){const ac=actChars(),s=curScn(),a=curAct(),st=$("headerAvatars");st.innerHTML="";ac.slice(0,4).forEach(c=>st.appendChild(mkAv(c,"av")));$("headerTitle").textContent=ac.length?ac.map(c=>c.name).join("、"):"只有你";$("headerSub").textContent=ac.length>1?`${ac.length} 人同時互動`:(ac[0]?.relation||"目前場景沒有其他人");$("sceneBannerText").textContent=`📍 ${s?.name||"場景"} · ${a?.name||"活動"} 🎬`;$("speedBadge").textContent=state.provider==="groq"?"🚀 Groq (v16)":`⚡ ${state.model} (v17)`;}
+function updateHdr(){const ac=actChars(),s=curScn(),a=curAct(),st=$("headerAvatars");st.innerHTML="";ac.slice(0,4).forEach(c=>st.appendChild(mkAv(c,"av")));$("headerTitle").textContent=ac.length?ac.map(c=>c.name).join("、"):"只有你";$("headerSub").textContent=ac.length>1?`${ac.length} 人同時互動`:(ac[0]?.relation||"目前場景沒有其他人");$("sceneBannerText").textContent=`📍 ${s?.name||"場景"} · ${a?.name||"活動"} 🎬`;$("speedBadge").textContent=state.provider==="groq"?"🚀 Groq (v16)":`⚡ ${state.model} (v18)`;}
 function syncChar(){const c=edChar();$("editingName").textContent=c.name||"";$("charName").value=c.name||"";$("charColor").value=c.color||"#6366f1";$("charRelation").value=c.relation||"";if($("charAge"))$("charAge").value=c.age||"";$("charBackground").value=c.background||"";$("avatarUrl").value=c.avatarUrl?.startsWith("data:")?"(已上傳)":(c.avatarUrl||"");$("charPersonality").value=c.personality||"";$("charCatchphrase").value=c.catchphrase||"";$("userCallsign").value=c.userCallsign||"";$("replyLength").value=c.replyLength??2;$("replyLenVal").textContent=["極短","中等","稍長"][(c.replyLength??2)-1];$("intimacy").value=c.intimacy??2;$("intimacyVal").textContent=["陌生","普通","友好","親密","極親密"][(c.intimacy??2)-1];$("livelyLevel").value=c.livelyLevel??3;$("livelyVal").textContent=["安靜","溫和","一般","活潑","熱情"][(c.livelyLevel??3)-1];$("longMemory").value=c.longMemory||"";const v=c.voice||{engine:"local",persona:"Vindemiatrix",style:"",rate:1,autoSpeak:false};$("voiceEngineSelect").value=v.engine||"local";$("voicePersonaSelect").value=v.persona||"Vindemiatrix";$("voiceStyleInput").value=v.style||"";$("rateRange").value=v.rate??1;$("rateVal").textContent=Number(v.rate??1).toFixed(2);$("autoSpeak").checked=!!v.autoSpeak;}
 function syncAmb(){const am=state.ambient;$("ambientToggle").checked=!!am.enabled;$("ambientVolRange").value=am.volume??55;$("ambientVolVal").textContent=`${am.volume??55}%`;$("customAudioUrl").value=am.customUrl||"";$("customAudioStatus").textContent=am.customName?`已存：${am.customName}`:"尚未上傳";document.querySelectorAll("#ambientPresetChips .chip").forEach(c=>c.classList.toggle("sel",c.dataset.amb===am.preset));const p=$("quickAmbientBtn");p.classList.toggle("amb-on",!!am.enabled);p.textContent=am.enabled?`🔊 ${AN[am.preset]||"音效"}`:"🔇 音效";}
 function syncApp(){const ap=state.appearance;$("chatBgUrl").value=ap.chatImg?.startsWith("data:")?"(已上傳)":(ap.chatImg||"");$("bgBlurRange").value=ap.blur??0;$("bgBlurVal").textContent=`${ap.blur??0}px`;$("bgDimRange").value=ap.dim??26;$("bgDimVal").textContent=`${ap.dim??26}%`;$("bubbleAlphaRange").value=ap.bubbleAlpha??92;$("bubbleAlphaVal").textContent=`${ap.bubbleAlpha??92}%`;$("fontSizeRange").value=ap.fontSize??14;$("fontSizeVal").textContent=`${ap.fontSize??14}px`;document.querySelectorAll("#themeChips .chip").forEach(c=>c.classList.toggle("sel",c.dataset.theme===ap.theme));document.querySelectorAll("#bgPresetChips .chip").forEach(c=>c.classList.toggle("sel",!ap.chatImg&&c.dataset.bg===ap.chatBg));applyApp();}
@@ -852,7 +852,7 @@ const lines=reply.split(/\n+/).map(x=>x.trim()).filter(Boolean).slice(0,3);
 save();renderDmChat();renderDmList();
 return true;
 }
-// ===== 合約文件 v17：協商/甲乙方/上門找投資＋自動新增人物與訊息（不加場景） =====
+// ===== 合約文件 v18：協商/甲乙方/上門找投資＋自動新增人物與訊息（不加場景） =====
 const DOC_TYPES={business:{label:"🤝 談生意合約",dir:-1,terms:"雙方合作經營，收益依約定比例分配。"},
 loan:{label:"💰 借款合約",dir:1,terms:"甲方借予乙方下列金額，乙方應於期限內償還。"},
 coop:{label:"📑 合作合約",dir:-1,terms:"雙方共同投入執行合作項目，盈虧共擔。"},
@@ -1054,6 +1054,267 @@ function declineInvestorVisit(){
 ensureLife(state);const v=state.investorVisits;if(!v.pending)return false;
 state.chatHistory.push({role:"system",text:`🙏 你婉拒了 ${v.pending.name} 的投資邀約，他沒進場。人物和訊息還在，之後想談可以傳訊息給他`});
 v.pending=null;save();renderMsgs();renderDocs();renderDmList();return true;}
+// ===== v18：訊息真人化／文件訊息雙向同步／談判與合約比照現實 =====
+function amountCN(n){n=Math.round(Math.abs(Number(n)||0));if(!n)return"零元整";
+const d="零壹貳參肆伍陸柒捌玖",u=["","拾","佰","仟"],big=["","萬","億"];
+let s="",g=0;while(n>0){let part=n%10000,ps="";if(part){let zero=false;for(let i=0;i<4;i++){const dig=Math.floor(part/Math.pow(10,i))%10;
+if(dig){if(zero)ps="零"+ps;ps=d[dig]+u[i]+ps;zero=false;}else if(ps)zero=true;}s=ps+big[g]+s;}else if(s&&!s.startsWith("零"))s="零"+s;n=Math.floor(n/10000);g++;}
+return s.replace(/零+/g,"零").replace(/零$/,"")+"元整";}
+function docStageLabel(doc){return{intent:"意向洽談",terms:"條件協商",document:"文件確認",signing:"待簽署",signed:"已簽署生效",rejected:"已拒絕",broken:"談判破裂"}[doc.stage||(doc.status==="signed"?"signed":doc.status==="rejected"?"rejected":"terms")]||"協商中";}
+function ensureDocV18(doc){if(!doc)return doc;
+doc.payMethod=doc.payMethod||"簽署後 7 日內一次付清";doc.payDueDays=doc.payDueDays||7;
+doc.version=doc.version||1;doc.amendments=doc.amendments||[];doc.updatedAt=doc.updatedAt||doc.createdAt||Date.now();
+doc.stage=doc.stage||(doc.status==="signed"?"signed":doc.status==="rejected"?"rejected":(doc.neg?.status==="agreed"?"signing":doc.neg?.round?"terms":"intent"));
+if(doc.neg){doc.neg.mood=doc.neg.mood??60;doc.neg.trust=doc.neg.trust??55;doc.neg.patience=doc.neg.patience??3;doc.neg.tactics=doc.neg.tactics||[];doc.neg.absurdCount=doc.neg.absurdCount||0;}
+return doc;}
+function partyIdentity(name,doc){if(name===meName()){const i=state.identity||{};return`${name}${i.job?`（${i.job}）`:""}`;}
+const c=doc?.partyCharId?state.characters[doc.partyCharId]:Object.values(state.characters).find(x=>x.name===name);
+return`${name}${c?.company?`（${c.company}${c.relation?"・"+c.relation:""}）`:c?.relation?`（${c.relation}）`:""}`;}
+function buildTerms(doc){ensureDocV18(doc);
+const A=doc.partyA||doc.party,B=doc.partyB||meName(),shareB=doc.share??50,shareA=100-shareB;
+const dateStr=new Date(doc.signedAt||doc.createdAt||Date.now()).toLocaleDateString("zh-TW");
+const lines=[`（文件版本 v${doc.version}・${docStageLabel(doc)}）`,
+`甲方：${partyIdentity(A,doc)}`,`乙方：${partyIdentity(B,doc)}`,
+`雙方就下列事項達成協議，特立本合約，以資共同遵守：`,
+`第一條（合作項目）雙方同意共同進行「${doc.project||"待商議"}」${doc.goal?`，目標為${doc.goal}`:""}。未經雙方書面同意，不得擅自變更項目內容。`,
+`第二條（出資金額）本合約金額為新臺幣 $${doc.amount}（${amountCN(doc.amount)}）。付款方式：${doc.payMethod}；逾期未付者，每逾一日按未付金額千分之一計付遲延利息。`,
+`第三條（股份與分成）甲方持有 ${shareA}%、乙方持有 ${shareB}%。收益、盈餘及虧損原則上依持有比例分配；另有約定者，從其約定。`,
+`第四條（權利義務）甲方負責：${doc.dutiesA||"出資、拍板決策"}。乙方負責：${doc.dutiesB||"負責執行、營運與回報進度"}。雙方應誠信履約，重要決策應事先通知對方。`,
+`第五條（合約期間）本合約期間為 ${doc.termMonths||12} 個月，自簽署日起算。期滿前一個月，雙方得協議續約。`,
+`第六條（違約責任）任一方違反本合約，經他方催告後 7 日內未改正者，應賠償違約金新臺幣 $${doc.penalty||Math.round(doc.amount*.2)}（${amountCN(doc.penalty||Math.round(doc.amount*.2))}），並賠償因此所受損害。`,
+`第七條（保密）雙方因本合約知悉之商業資訊、帳目與客戶資料，不得洩漏予第三人；本條於合約終止後一年內仍有效。`,
+`第八條（終止與解除）雙方得合意終止本合約；任一方嚴重違約或喪失履約能力時，他方得終止合約並請求結算。終止後應於 14 日內完成帳目結清。`,
+`第九條（變更）本合約簽署後，任何條件變更均應另立補充協議，經雙方簽名後始生效力，不得逕行塗改。`,
+`第十條（其他）本合約一式兩份，雙方各執一份。未盡事宜，依誠信原則協議之。`,
+DOC_TYPES[doc.type]?.terms||"",
+`立合約書日期：${dateStr}`,
+`甲方簽名：${doc.userRole==="A"&&doc.signature?"（已親筆簽署）":"＿＿＿＿＿＿＿＿"}`,
+`乙方簽名：${doc.userRole==="B"&&doc.signature?"（已親筆簽署）":"＿＿＿＿＿＿＿＿"}`];
+return lines.filter(Boolean).join("\n");}
+function syncDoc(doc,opts={}){ensureDocV18(doc);doc.dir=docDir(doc);doc.terms=buildTerms(doc);doc.updatedAt=Date.now();
+if(opts.bump)doc.version++;
+if(opts.stage)doc.stage=opts.stage;
+doc.terms=buildTerms(doc);
+if(opts.notify&&opts.notify.length)dmMirror(doc,opts.notify);
+save();try{renderDocs();renderDmList();if(currentDmId)renderDmChat();if(currentDocId===doc.id&&$("docModal")?.classList.contains("open"))openDoc(doc.id);}catch(e){}
+return doc;}
+function docSummary(doc){ensureDocV18(doc);return`「${doc.project}」目前：$${doc.amount}、甲方 ${100-(doc.share??50)}%／乙方 ${doc.share??50}%、${doc.termMonths||12} 個月、${doc.payMethod}（${docStageLabel(doc)}，文件 v${doc.version}）`;}
+function pickVar(arr,seed){let h=0;const s=String(seed||"");for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return arr[h%arr.length];}
+function negTactic(doc){const c=doc.partyCharId?state.characters[doc.partyCharId]:Object.values(state.characters).find(x=>x.name===doc.party);
+const t=((c?.personality||"")+(c?.background||""));const r=doc.neg.round;
+if(/溫柔|大方|好說話|隨和|體貼/.test(t))return["trade","small","alternative","small"][r%4];
+if(/固執|強勢|精明|老江湖|不好惹/.test(t))return["probe","pressure","hold","trade"][r%4];
+return["probe","small","delay","trade","alternative","pressure"][r%6];}
+function negotiateRound(id,offer={}){
+const doc=state.docs.find(d=>d.id===id);if(!doc)return null;ensureDocV18(doc);
+if(doc.status==="signed")return amendDoc(id,offer);
+if(doc.status!=="pending")return null;
+if(!doc.neg)doc.neg={round:0,status:"open",floorAmount:Math.round(doc.amount*.6),floorShare:10,concessions:[],log:[],theirOffer:{amount:doc.amount,share:doc.share??50}};
+ensureDocV18(doc);const neg=doc.neg;
+if(neg.status==="agreed")return{agreed:true,doc,lines:["條件都談好了，就差簽名","文件我看過了，簽吧"]};
+if(neg.status==="broken")return{broken:true,doc,lines:["這案子先算了，我不想再談"]};
+neg.round++;doc.stage="terms";
+const prevAmount=doc.amount,prevShare=doc.share??50;
+const myAmt=Math.max(0,Math.round(Number(offer.amount)||doc.amount));
+const myShare=Math.max(0,Math.min(95,Math.round(offer.share==null?prevShare:Number(offer.share))));
+const myShareOfUser=doc.userRole==="B"?myShare:100-myShare;
+if(offer.project||offer.dutiesA||offer.dutiesB||offer.goal)discussProject(id,{project:offer.project,dutiesA:offer.dutiesA,dutiesB:offer.dutiesB,goal:offer.goal},true);
+if(offer.termMonths)doc.termMonths=Math.max(1,Math.round(offer.termMonths));
+if(offer.payMethod)doc.payMethod=offer.payMethod;
+neg.log.push({who:meName(),text:`我出 $${myAmt}，我拿 ${myShareOfUser}%，${doc.termMonths} 個月，${doc.payMethod}`});
+const flex=flexOf(doc.party),userPays=docDir(doc)<0,floor=neg.floorAmount,lines=[];
+const gap=userPays?(prevAmount-myAmt):(myAmt-prevAmount); // 正數=用戶要求對方讓步的幅度
+const absurd=userPays?myAmt<floor*.6:myAmt>prevAmount*2.2;
+const shareGreedy=myShareOfUser>75;
+const tactic=negTactic(doc);neg.tactics.push(tactic);
+if(absurd||shareGreedy){neg.absurdCount++;neg.mood=Math.max(0,neg.mood-22);neg.patience--;
+if(neg.absurdCount>=2||neg.patience<=0){neg.status="broken";doc.stage="broken";
+lines.push(pickVar([`$${myAmt}？你認真的喔`,`欸，這個數字我沒辦法跟你談`,`你這樣開，我很難做人欸`],id+neg.round),
+`「${doc.project}」先算了，我不想被當盤子`,`你想清楚再來找我`);}
+else lines.push(pickVar([`$${myAmt} 太誇張了吧…`,`你先想想你開的數字`,`這個價，我連成本都回不來`],id+neg.round),
+`我開 $${prevAmount} 不是亂開的`,`你認真出一個我能談的數字`);}
+else if(gap<=Math.max(300,prevAmount*.04)&&Math.abs(myShare-prevShare)<=3){
+doc.amount=myAmt;doc.share=myShare;neg.status="agreed";doc.negotiated=true;doc.stage="signing";neg.mood=Math.min(100,neg.mood+15);
+lines.push(pickVar([`好，$${myAmt}、你 ${myShareOfUser}%，就這樣`,`行，這個我可以接受`,`嗯…可以，別再改了喔`],id+neg.round),
+`文件我更新好了，你看過就簽名`);}
+else{
+let counter=prevAmount,counterShare=prevShare;
+const ratio={probe:.08,pressure:.05,hold:0,delay:.06,small:.12,trade:.15,alternative:.1}[tactic]??0.1;
+const move=Math.round(Math.abs(gap)*Math.min(.65,flex*ratio*4)*(0.7+((neg.round*37)%10)/20));
+if(userPays)counter=Math.max(floor,prevAmount-Math.max(tactic==="hold"?0:300,move));
+else counter=prevAmount+Math.max(tactic==="hold"?0:300,move);
+if(tactic==="trade"){counterShare=prevShare+Math.round((myShare-prevShare)*.4);
+lines.push(`金額我可以動一點，但股份你要讓我`,`$${counter}，你拿 ${doc.userRole==="B"?counterShare:100-counterShare}%，這樣才公平`);}
+else if(tactic==="alternative"){doc.payMethod="分三期付款：簽署付 40%、第 2 個月 30%、第 4 個月 30%";
+lines.push(`一次付壓力大我懂，不然分期`,`$${counter} 分三期，你比較好週轉，我也比較安心`);}
+else if(tactic==="hold")lines.push(`這個數字我真的動不了`,`$${prevAmount} 是我算過的，你先想想值不值得`);
+else if(tactic==="delay")lines.push(`嗯…你讓我想一下`,`我還要跟合夥人確認，不能馬上答應你`,`不過 $${counter} 這個方向，我可以回去喬看看`);
+else if(tactic==="pressure")lines.push(`我跟你講，另一個人也在問這個案子`,`$${counter}，你這兩天能決定我就留給你`,`拖太久我就不等了喔`);
+else if(tactic==="probe")lines.push(`你為什麼覺得 $${myAmt} 合理？`,`成本你有算過嗎…`,`我先退一步，$${counter}，你看呢`);
+else lines.push(pickVar([`不然這樣，$${counter}`,`我讓一點，$${counter} 好了`,`$${counter}，這是我能給的誠意了`],id+neg.round),
+pickVar([`你覺得呢？`,`這樣有比較好談嗎`,`再低我就沒利潤了`],id+"b"+neg.round));
+if(counter!==prevAmount)neg.concessions.push(`第${neg.round}輪${tactic}讓步 $${prevAmount}→$${counter}`);
+doc.amount=counter;doc.share=counterShare;neg.theirOffer={amount:counter,share:counterShare};
+neg.mood=Math.max(5,Math.min(100,neg.mood+(gap>prevAmount*.3?-8:4)));
+if(neg.round>=5&&Math.abs(counter-myAmt)<=prevAmount*.12){neg.status="agreed";doc.negotiated=true;doc.stage="signing";
+lines.push(`好啦，我們各退一步，就 $${counter}，別再拖了`,`文件更新了，簽吧`);}}
+doc.version++;syncDoc(doc,{notify:[...lines,`📄 文件已同步：${docSummary(doc)}`]});
+lines.forEach(t=>neg.log.push({who:doc.party,text:t}));
+const c=doc.partyCharId?state.characters[doc.partyCharId]:Object.values(state.characters).find(x=>x.name===doc.party);
+if(c&&state.activeCharIds.includes(c.id))lines.forEach(t=>state.chatHistory.push({role:"model",charId:c.id,speakerName:c.name,text:t}));
+save();renderMsgs();
+return{agreed:neg.status==="agreed",stalemate:neg.status==="broken",broken:neg.status==="broken",counter:{amount:doc.amount,share:doc.share},round:neg.round,tactic,lines,doc};}
+function amendDoc(id,changes={}){const orig=state.docs.find(d=>d.id===id);if(!orig)return null;
+const doc=JSON.parse(JSON.stringify(orig));doc.id="doc_"+Date.now()+"_"+Math.floor(Math.random()*999);
+doc.title=(orig.title||"合約")+"補充協議";doc.status="pending";doc.stage="document";doc.signature="";doc.signedAt=null;
+doc.amendsId=orig.id;doc.version=1;doc.createdAt=Date.now();
+if(changes.amount)doc.amount=Math.round(changes.amount);
+if(changes.share!=null)doc.share=Math.round(changes.share);
+if(changes.project)doc.project=changes.project;
+doc.neg={round:0,status:"open",floorAmount:Math.round(doc.amount*.7),floorShare:10,concessions:[],log:[{who:meName(),text:"想改已簽合約，另立補充協議"}],theirOffer:{amount:doc.amount,share:doc.share},mood:55,trust:55,patience:3,tactics:[],absurdCount:0};
+orig.amendments=orig.amendments||[];orig.amendments.push(doc.id);
+state.docs.unshift(doc);syncDoc(doc,{notify:[`已簽的不能直接改喔，要走補充協議`,`我先擬好了，你看過我們再談`,`📄 ${docSummary(doc)}`]});
+return{amendment:true,doc,lines:["已簽合約不能亂改，已另立補充協議"]};}
+function discussProject(id,changes={},quiet=false){
+const doc=state.docs.find(d=>d.id===id);if(!doc)return null;ensureDocV18(doc);
+if(doc.status==="signed")return amendDoc(id,changes)?.doc||null;
+if(doc.status!=="pending")return null;
+const before={project:doc.project,dutiesA:doc.dutiesA,dutiesB:doc.dutiesB};
+if(changes.project)doc.project=String(changes.project).slice(0,40);
+if(changes.dutiesA)doc.dutiesA=String(changes.dutiesA).slice(0,60);
+if(changes.dutiesB)doc.dutiesB=String(changes.dutiesB).slice(0,60);
+if(changes.goal)doc.goal=String(changes.goal).slice(0,60);
+if(doc.neg)doc.neg.log.push({who:meName(),text:`商議內容：做「${doc.project}」，甲方${doc.dutiesA}，乙方${doc.dutiesB}`});
+doc.version++;
+if(!quiet){const line=before.project!==doc.project?pickVar([`改做「${doc.project}」喔…我先想想成本`,`「${doc.project}」？也行，但分工要寫清楚`,`好，那就做${doc.project}，別又變了喔`],id+doc.project)
+:pickVar([`分工這樣我可以，甲方${doc.dutiesA}、乙方${doc.dutiesB}`,`好，寫進文件了，之後照這個走`,`嗯，分工清楚比較不會吵架`],id+doc.dutiesA);
+if(doc.neg)doc.neg.log.push({who:doc.party,text:line});
+const c=doc.partyCharId?state.characters[doc.partyCharId]:Object.values(state.characters).find(x=>x.name===doc.party);
+if(c&&state.activeCharIds.includes(c.id))state.chatHistory.push({role:"model",charId:c.id,speakerName:c.name,text:line});
+syncDoc(doc,{notify:[line,`📄 文件已同步：${docSummary(doc)}`]});}
+else syncDoc(doc);
+save();renderMsgs();return doc;}
+function chooseParties(id,userRole){
+const doc=state.docs.find(d=>d.id===id);if(!doc||doc.status!=="pending")return null;
+if(userRole!=="A"&&userRole!=="B")return null;
+if(doc.userRole!==userRole){const t=doc.dutiesA;doc.dutiesA=doc.dutiesB;doc.dutiesB=t;}
+doc.userRole=userRole;doc.partyA=userRole==="A"?meName():doc.party;doc.partyB=userRole==="B"?meName():doc.party;doc.version++;
+if(doc.neg)doc.neg.log.push({who:meName(),text:`我當${userRole==="A"?"甲方":"乙方"}`});
+const line=userRole==="A"?`好，你當甲方，我當乙方。權利義務我照文件寫`:`行，我當甲方，你當乙方。文件我更新了`;
+if(doc.neg)doc.neg.log.push({who:doc.party,text:line});
+syncDoc(doc,{notify:[line,`📄 文件已同步：甲方 ${doc.partyA}／乙方 ${doc.partyB}`]});
+return doc;}
+function acceptTerms(id){const doc=state.docs.find(d=>d.id===id);if(!doc||doc.status!=="pending")return false;ensureDocV18(doc);
+if(doc.neg){doc.neg.status="agreed";doc.neg.log.push({who:meName(),text:"好，條件就這樣，簽約"});}
+doc.stage="signing";doc.version++;
+syncDoc(doc,{notify:[`好，條件就照文件：${docSummary(doc)}`,`你簽名完就生效，不要簽了又反悔喔`]});return true;}
+function signDoc(id,sigData){
+ensureLife(state);const doc=state.docs.find(d=>d.id===id);if(!doc||doc.status!=="pending")return false;ensureDocV18(doc);
+const sig=sigData||doc.signature;if(!sig)return false;
+doc.signature=sig;doc.status="signed";doc.stage="signed";doc.signedAt=Date.now();doc.version++;
+const delta=docDir(doc)*doc.amount;state.life.money+=delta;
+const myShare=doc.userRole==="B"?(doc.share??50):100-(doc.share??50);
+state.life.shares[doc.project]=myShare;
+state.life.assets.push(`${doc.project} ${myShare}%（${doc.title}）`);
+state.chatHistory.push({role:"system",text:`✍️ 簽了「${doc.title}」甲方 ${doc.partyA}／乙方 ${doc.partyB}｜${doc.project}｜${delta>=0?"+":"-"}$${Math.abs(delta)}，剩 $${state.life.money}｜你持有 ${myShare}%`});
+syncDoc(doc,{notify:[`簽好了，「${doc.project}」照合約走`,`${docSummary(doc)}`,`之後要改條件就走補充協議，不能直接改喔`]});
+save();renderV14();renderMsgs();return true;}
+function rejectDoc(id){const doc=state.docs.find(d=>d.id===id);if(!doc||doc.status!=="pending")return false;ensureDocV18(doc);
+doc.status="rejected";doc.stage="rejected";if(doc.neg)doc.neg.status="broken";doc.version++;
+state.chatHistory.push({role:"system",text:`📄 拒絕了「${doc.title}」，沒簽`});
+syncDoc(doc,{notify:[pickVar([`好，這次先不簽`,`嗯…我知道了，不勉強你`,`行，之後想談再找我`],id)]});
+save();renderMsgs();return true;}
+function negotiationPrompt(){
+const doc=activeNegotiation();if(!doc)return"";ensureDocV18(doc);
+const inScene=Object.values(state.characters).some(c=>c.name===doc.party&&state.activeCharIds.includes(c.id));
+if(!inScene)return"";
+return `正在協商「${doc.project}」。甲方 ${doc.partyA}／乙方 ${doc.partyB}（使用者是${doc.userRole==="A"?"甲方":"乙方"}）｜目前 $${doc.amount}（${amountCN(doc.amount)}）、乙方 ${doc.share}%、${doc.termMonths} 個月、${doc.payMethod}｜階段：${docStageLabel(doc)}｜已談 ${doc.neg.round} 輪，讓步：${doc.neg.concessions.join("；")||"還沒"}。你有底線、有情緒、有策略：會試探對方為什麼這樣出價、會拖延說要確認、會施壓說別人也在談、只讓小步、要求對等交換（金額讓步就股份或付款方式換）、提替代方案（分期/延長期限）。用戶出價離譜你要笑他或拒絕，合理才談得成。不要每輪固定讓固定比例，不要一口答應，不要罐頭句，不要重複上一句。短句口語像真人談生意，先回應他剛剛的數字再還價。不要透露底線。談好的條件會同步進合約文件，簽後要改只能走補充協議。`;}
+// ---- DM 真人化 ----
+const CANNED_RE=/^(嗯嗯|好的|好喔|了解|收到|謝謝|哈哈|是喔|真的嗎|我知道了)[。！!~～]*$/;
+function cleanDmReply(raw,c,th){let x=cleanHuman(raw).replace(new RegExp(`^${c.name}\\s*[:：]\\s*`,""),"").trim();
+x=x.replace(/^(當然可以|沒問題的|好的好的|了解了解)[，,。]?\s*/,"");
+const prev=(th||[]).filter(m=>m.role==="model").slice(-3).map(m=>m.text.trim());
+let lines=x.split(/\n+/).map(s=>s.trim()).filter(Boolean).filter(s=>!prev.includes(s));
+if(!lines.length||lines.every(s=>CANNED_RE.test(s)))return"";
+return lines.slice(0,3).join("\n");}
+function smartDmReply(c,t,th,negDoc){
+const seed=t+th.length+c.id,L=state.life,h=Math.floor((L?.minutes||720)/60);
+const call=c.userCallsign||"欸",cp=(c.catchphrase||"").split("、")[0];
+const lastUser=[...th].reverse().find(m=>m.role==="user"&&m.text!==t)?.text||"";
+if(negDoc){const amtM=t.match(/(\d+(?:\.\d+)?)\s*萬/)||t.match(/\$?\s*(\d{3,})/),shrM=t.match(/(\d{1,2})\s*%/);
+if(amtM||shrM)return""; // 交給 negotiateRound
+if(/簽|合約|文件/.test(t))return pickVar([`文件我剛看過了\n${docSummary(negDoc)}\n沒問題就簽名吧`,`合約就照我們談的寫\n你簽完跟我說一聲`],seed);
+if(/貴|便宜|成本|利潤/.test(t))return pickVar([`貴不貴要看回本速度啊\n「${negDoc.project}」我算過，$${negDoc.amount} 不是亂開的`,`你覺得貴在哪？講出來我們喬`,`成本就擺在那，我讓太多就沒利潤了`],seed);
+if(/想想|考慮|明天|晚點/.test(t))return pickVar([`好，你想想\n不過別拖太久，別人也在問`,`行，明天給我答案\n條件就先照 $${negDoc.amount} 這版`],seed);
+return pickVar([`嗯，我聽你講\n「${negDoc.project}」現在是 $${negDoc.amount}，你卡在哪？`,`你直接講你能接受多少\n我們不要繞圈子`,`我這邊條件就這樣，你出個數字我看看`],seed);}
+if(/累|想睡|下班|夜班|上班/.test(t))return pickVar([`${call}，累就先休息啦\n${h>=22||h<6?"夜班很傷欸，記得吃東西":"不要硬撐"}`,`辛苦了\n你剛說${lastUser?`「${lastUser.slice(0,12)}」`:""}，先放著，睡醒再說`,`欸你還好嗎\n要不要先躺一下，我晚點再吵你`],seed);
+if(/吃|餓|晚餐|午餐|早餐/.test(t))return pickVar([`你吃了沒？不要又隨便吃泡麵`,`想吃什麼？我陪你想`,`餓就先吃啦，聊什麼都可以等`],seed);
+if(/想你|愛你|抱/.test(t))return pickVar([`${cp?cp+"，":""}我也想你啊\n你今天怎麼突然這樣講`,`（笑）好啦，抱一下\n你是不是累了才撒嬌`,`嗯…我有感覺到\n你先好好休息，我在`],seed);
+if(/生氣|吵架|不爽|煩/.test(t))return pickVar([`怎麼了，慢慢講\n誰惹你了？`,`欸先不要氣\n你講，我聽`,`煩就先放著，我陪你`],seed);
+if(/嗎|？|\?/.test(t)){const q=t.replace(/[嗎？?]/g,"").slice(-14);
+return pickVar([`你問「${q}」喔…\n我覺得可以欸，你怎麼想？`,`嗯，這個要看情況\n你先講你想要哪種`,`我還沒想好欸\n你呢？你比較想怎樣`],seed);}
+if(/好|可以|行|嗯/.test(t)&&t.length<=6)return pickVar([`好，那就這樣\n你等下要幹嘛？`,`嗯嗯\n欸我剛想到一件事`,`行\n你吃飯了沒？`],seed);
+if(/^(嗨|哈囉|在嗎|欸)/.test(t))return pickVar([`在啊，怎麼了`,`欸，${call}\n今天過得怎樣`,`在，剛忙完\n你呢`],seed);
+return pickVar([`嗯，我懂你意思\n然後呢？`,`欸你這樣講我想到${lastUser?`你剛說的「${lastUser.slice(0,10)}」`:"之前那件事"}\n後來怎樣了`,`真的假的\n你再講詳細一點`,`（笑）好啦\n那你打算怎麼辦`],seed);}
+async function sendDm(cid,text){
+const t=(text||"").trim();if(!t||dmSending)return false;
+const c=state.characters[cid];if(!c)return false;
+const th=dmThread(cid);th.push({role:"user",text:t,ts:Date.now(),read:false});
+save();renderDmChat();
+dmSending=true;const ty=$("dmTyping");if(ty)ty.style.display="block";
+await new Promise(r=>setTimeout(r,450+Math.min(900,t.length*28)));
+const negDoc=state.docs.find(d=>d.status==="pending"&&d.neg&&d.neg.status!=="broken"&&(d.partyCharId===cid||d.party===c.name));
+const finish=(lines)=>{if(ty)ty.style.display="none";dmSending=false;
+th.forEach(m=>{if(m.role==="user")m.read=true;});
+(lines||[]).filter(Boolean).forEach(x=>th.push({role:"model",charId:cid,speakerName:c.name,text:x,ts:Date.now(),read:true}));
+save();renderDmChat();renderDmList();renderDocs();return true;};
+if(negDoc){ensureDocV18(negDoc);
+const amtM=t.match(/(\d+(?:\.\d+)?)\s*萬/)||t.match(/\$?\s*(\d{3,})/),shrM=t.match(/(\d{1,2})\s*%/),termM=t.match(/(\d{1,2})\s*個月/);
+if(/我當甲方/.test(t)){chooseParties(negDoc.id,"A");return finish([]);}
+if(/我當乙方/.test(t)){chooseParties(negDoc.id,"B");return finish([]);}
+const projM=t.match(/改做([^，。,.]{2,14})/);
+if(projM){discussProject(negDoc.id,{project:projM[1].trim()});return finish([]);}
+if(/分期/.test(t)&&!amtM){negDoc.payMethod="分三期付款：簽署付 40%、第 2 個月 30%、第 4 個月 30%";negDoc.version++;
+syncDoc(negDoc,{notify:[`分期可以，這樣你壓力小一點`,`📄 文件已同步：${docSummary(negDoc)}`]});return finish([]);}
+if(/一次付清|全額付/.test(t)&&!amtM){negDoc.payMethod="簽署後 7 日內一次付清";negDoc.version++;
+syncDoc(negDoc,{notify:[`一次付清好啊，我這邊也乾脆`,`📄 文件已同步：${docSummary(negDoc)}`]});return finish([]);}
+if(/^(好|可以|行|就這樣|成交|簽吧|我簽|接受)/.test(t)&&t.length<=12){acceptTerms(negDoc.id);return finish([]);}
+if(/不簽|不要了|算了不談|拒絕/.test(t)){rejectDoc(negDoc.id);return finish([]);}
+if((amtM||shrM||termM)&&/出|給|拿|%|萬|塊|元|\$|個月|還價|便宜/.test(t)){
+const amt=amtM?(amtM[0].includes("萬")?Math.round(parseFloat(amtM[1])*10000):parseInt(amtM[1],10)):negDoc.amount;
+const myShare=shrM?parseInt(shrM[1],10):null;
+negotiateRound(negDoc.id,{amount:amt,share:myShare==null?negDoc.share:(negDoc.userRole==="B"?myShare:100-myShare),termMonths:termM?parseInt(termM[1],10):undefined});
+return finish([]);}}
+let reply="";
+const hasKey=((state.groqKey||state.apiKey||state.orKey||state.customKey)||"").trim();
+try{
+if(hasKey&&!state.demoMode){
+const recent=th.slice(-14).map(m=>`${m.role==="user"?meName():c.name}：${m.text}`).join("\n");
+const sys=sysPrm(cid)+`\n這是一對一訊息，不是面對面、不是客服。先讀懂他最後一句，真的回應內容：他出價就回數字、他問問題就回答、他累就關心。短句口語，可連傳 2-3 則（每行一則），會反問、會猶豫（嗯…、我想一下）、會討價還價。禁止罐頭句（嗯嗯好的/了解/收到）、禁止重複你上一句、禁止答非所問、禁止小說腔旁白。不要寫「${c.name}：」開頭。\n\n${recent}`+(negDoc?`\n${docSummary(negDoc)}，已談 ${negDoc.neg.round} 輪，讓步：${negDoc.neg.concessions.join("；")||"還沒"}。照人設談，有底線有策略，不要洩底線，談好的條件會同步進文件。`:"");
+const raw=await stAI(cid,false,()=>{},{system:sys,history:th.slice(-20)});
+reply=cleanDmReply(raw,c,th);
+}
+if(!reply)reply=smartDmReply(c,t,th,negDoc);
+}catch(e){reply=smartDmReply(c,t,th,negDoc)||"欸我剛剛沒看清楚，你再講一次？";}
+return finish(reply.split(/\n+/).map(x=>x.trim()).filter(Boolean).slice(0,3));}
+function maybeProactiveDM(reason,force=false){
+ensureLife(state);const L=state.life;
+if(!force&&(L.actionCount-L.lastProactiveAt<3||Math.random()>0.35))return false;
+const chars=Object.values(state.characters);if(!chars.length)return false;
+const c=chars[Math.floor(Math.random()*chars.length)];
+const th=dmThread(c.id),lastUser=[...th].reverse().find(m=>m.role==="user")?.text||"";
+const doc=state.docs.find(d=>d.status==="pending"&&(d.partyCharId===c.id||d.party===c.name));
+let text;
+if(doc)text=pickVar([`欸，「${doc.project}」那個你想得怎樣了？\n條件就 $${doc.amount} 那版`,`文件你看了嗎？\n沒問題我們就簽一簽`,`你昨天說要想想，現在呢？`],c.id+L.actionCount);
+else if(L.needs.food<35)text=pickVar(["你吃飯了沒？不要餓著欸","欸，你是不是又沒吃東西"],c.id+L.actionCount);
+else if(L.needs.energy<35)text=pickVar(["你看起來很累，休息一下啦","先睡一下，我晚點再找你"],c.id+L.actionCount);
+else if(lastUser)text=pickVar([`欸，你剛說「${lastUser.slice(0,12)}」後來怎樣了`,`想到你剛講的那件事\n現在還好嗎`],c.id+L.actionCount);
+else text=pickVar(["在幹嘛？","欸，今天過得怎樣","有空聊聊嗎","剛忙完，你呢"],c.id+L.actionCount);
+text.split(/\n+/).forEach(x=>th.push({role:"model",charId:c.id,speakerName:c.name,text:x,ts:Date.now(),read:false}));
+state.dmUnread[c.id]=(state.dmUnread[c.id]||0)+1;L.lastProactiveAt=L.actionCount;
+save();renderDmList();updateLifeBar();toast(`💬 ${c.name} 傳訊息給你`);
+return true;}
+
 // ===== 書架多存檔 =====
 function listBooks(){return booksMeta?booksMeta.books:[];}
 function createBook(name){
